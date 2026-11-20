@@ -14,8 +14,18 @@ var cooldown: float = 0.0
 
 func _ready() -> void:
 	add_to_group("monsters")
-	if anim and monster_type == "kraken":
-		var frames: SpriteFrames = load("res://assets/sprites/kraken_frames.tres") as SpriteFrames
+	var frames_path: String = ""
+	match monster_type:
+		"kraken":
+			frames_path = "res://assets/sprites/kraken_frames.tres"
+		"squid":
+			frames_path = "res://assets/sprites/squid_frames.tres"
+		"skeleton_pirate":
+			frames_path = "res://assets/sprites/skeleton_frames.tres"
+		"diver_pirate":
+			frames_path = "res://assets/sprites/diver_frames.tres"
+	if anim and not frames_path.is_empty():
+		var frames: SpriteFrames = load(frames_path) as SpriteFrames
 		if frames:
 			anim.sprite_frames = frames
 			anim.play(&"idle")

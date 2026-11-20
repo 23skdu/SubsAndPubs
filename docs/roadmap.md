@@ -66,6 +66,6 @@
 - [ ] Add save slot selection UI
 - [ ] Add accessibility and mobile control options
 - [ ] Add procedural region generation and travel UI
-- [ ] Add animated sprites for squid, skeleton, diver, treasure
+- [x] Add animated sprites for squid, skeleton, diver, treasure
 - [ ] Upgrade main menu and game to full 3D scenes
 - [ ] Improve store page and trailer media
