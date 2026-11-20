@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/shark_anim_0.png" id="1_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shark_anim_1.png" id="1_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shark_anim_2.png" id="1_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shark_anim_3.png" id="1_3"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_3")
+}],
+"loop": true,
+"name": &"swim",
+"speed": 10.0
+}]
