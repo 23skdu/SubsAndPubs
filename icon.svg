@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#0a2a3a"/>
+  <ellipse cx="64" cy="70" rx="46" ry="18" fill="#c9a227"/>
+  <rect x="40" y="52" width="48" height="16" rx="8" fill="#8b5a2b"/>
+  <circle cx="64" cy="46" r="10" fill="#f2e3b6"/>
+  <text x="64" y="112" font-size="14" text-anchor="middle" fill="#f2e3b6" font-family="monospace">SUBS&PUBS</text>
+</svg>

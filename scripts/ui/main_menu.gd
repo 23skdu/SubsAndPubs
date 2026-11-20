@@ -1,0 +1,243 @@
+extends Control
+
+signal play_requested()
+signal exit_requested()
+
+const MUSIC_PATH: String = "res://assets/audio/pirate_shanty.wav"
+const FONT_PATH: String = "res://assets/fonts/AtomicAge-Regular.ttf"
+
+var font: FontFile = null
+var info_panel: PanelContainer = null
+var info_title: Label = null
+var info_body: RichTextLabel = null
+
+func _ready() -> void:
+	font = load(FONT_PATH) as FontFile
+	_build_backdrop()
+	_build_music()
+	_build_menu()
+	accessibility_name = "Main menu"
+
+func _build_backdrop() -> void:
+	var sky := ColorRect.new()
+	sky.color = Color(0.05, 0.12, 0.28)
+	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sky)
+
+	var sea := ColorRect.new()
+	sea.color = Color(0.02, 0.25, 0.35)
+	sea.anchor_top = 0.55
+	sea.anchor_bottom = 1.0
+	sea.anchor_left = 0.0
+	sea.anchor_right = 1.0
+	sea.offset_top = 0
+	sea.offset_bottom = 0
+	sea.offset_left = 0
+	sea.offset_right = 0
+	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sea)
+
+	var sun := ColorRect.new()
+	sun.color = Color(1.0, 0.75, 0.35)
+	sun.size = Vector2(90, 90)
+	sun.position = Vector2(980, 120)
+	sun.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sun)
+
+	# Deserted island
+	var island := Polygon2D.new()
+	island.polygon = PackedVector2Array([
+		Vector2(420, 470), Vector2(520, 430), Vector2(650, 420),
+		Vector2(780, 440), Vector2(860, 480), Vector2(820, 520),
+		Vector2(640, 535), Vector2(460, 520)
+	])
+	island.color = Color(0.76, 0.62, 0.38)
+	island.position = Vector2(0, 0)
+	add_child(island)
+
+	# Palm trunk
+	var trunk := ColorRect.new()
+	trunk.color = Color(0.35, 0.22, 0.1)
+	trunk.size = Vector2(14, 110)
+	trunk.position = Vector2(600, 320)
+	trunk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(trunk)
+
+	# Palm fronds
+	for i in range(5):
+		var frond := ColorRect.new()
+		frond.color = Color(0.18, 0.45, 0.2)
+		frond.size = Vector2(70, 12)
+		frond.position = Vector2(575 - i*5, 300 + i*6)
+		frond.rotation = deg_to_rad(-30 + i*15)
+		frond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(frond)
+
+	# Treasure chest
+	var chest_body := ColorRect.new()
+	chest_body.color = Color(0.45, 0.28, 0.12)
+	chest_body.size = Vector2(110, 60)
+	chest_body.position = Vector2(690, 430)
+	chest_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(chest_body)
+
+	var chest_lid := ColorRect.new()
+	chest_lid.color = Color(0.55, 0.34, 0.16)
+	chest_lid.size = Vector2(110, 28)
+	chest_lid.position = Vector2(690, 402)
+	chest_lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(chest_lid)
+
+	var chest_band := ColorRect.new()
+	chest_band.color = Color(0.85, 0.72, 0.25)
+	chest_band.size = Vector2(110, 8)
+	chest_band.position = Vector2(690, 428)
+	chest_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(chest_band)
+
+	# Gold coins spilling
+	for i in range(8):
+		var coin := ColorRect.new()
+		coin.color = Color(0.95, 0.82, 0.25)
+		coin.size = Vector2(12, 12)
+		coin.position = Vector2(700 + (i % 4)*16, 492 + (i / 4)*14)
+		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(coin)
+
+	# Title label
+	var title := Label.new()
+	title.text = "NOOKNOOK'S SUBS & PUBS"
+	title.position = Vector2(60, 60)
+	title.add_theme_font_override("font", font)
+	title.add_theme_font_size_override("font_size", 52)
+	title.add_theme_color_override("font_color", Color(0.95, 0.85, 0.5))
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "POST-APOCALYPSE NUCLEAR SUB PIRATE RPG"
+	subtitle.position = Vector2(64, 118)
+	subtitle.add_theme_font_override("font", font)
+	subtitle.add_theme_font_size_override("font_size", 20)
+	subtitle.add_theme_color_override("font_color", Color(0.7, 0.85, 0.95))
+	subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(subtitle)
+
+func _build_music() -> void:
+	var player := AudioStreamPlayer.new()
+	player.stream = load(MUSIC_PATH) as AudioStream
+	if player.stream is AudioStreamWAV:
+		(player.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	player.autoplay = true
+	player.volume_db = -6.0
+	add_child(player)
+
+func _build_menu() -> void:
+	var panel := VBoxContainer.new()
+	panel.position = Vector2(80, 220)
+	panel.custom_minimum_size = Vector2(320, 0)
+	add_child(panel)
+
+	var play_btn := Button.new()
+	play_btn.text = "PLAY"
+	play_btn.custom_minimum_size = Vector2(300, 56)
+	play_btn.add_theme_font_override("font", font)
+	play_btn.add_theme_font_size_override("font_size", 28)
+	play_btn.pressed.connect(_on_play)
+	panel.add_child(play_btn)
+
+	var controls_btn := Button.new()
+	controls_btn.text = "CONTROLS"
+	controls_btn.custom_minimum_size = Vector2(300, 48)
+	controls_btn.add_theme_font_override("font", font)
+	controls_btn.add_theme_font_size_override("font_size", 22)
+	controls_btn.pressed.connect(_on_controls)
+	panel.add_child(controls_btn)
+
+	var about_btn := Button.new()
+	about_btn.text = "ABOUT"
+	about_btn.custom_minimum_size = Vector2(300, 48)
+	about_btn.add_theme_font_override("font", font)
+	about_btn.add_theme_font_size_override("font_size", 22)
+	about_btn.pressed.connect(_on_about)
+	panel.add_child(about_btn)
+
+	var exit_btn := Button.new()
+	exit_btn.text = "EXIT"
+	exit_btn.custom_minimum_size = Vector2(300, 48)
+	exit_btn.add_theme_font_override("font", font)
+	exit_btn.add_theme_font_size_override("font_size", 22)
+	exit_btn.pressed.connect(_on_exit)
+	panel.add_child(exit_btn)
+
+	# Info panel
+	info_panel = PanelContainer.new()
+	info_panel.visible = false
+	info_panel.position = Vector2(460, 220)
+	info_panel.custom_minimum_size = Vector2(420, 260)
+	add_child(info_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	info_panel.add_child(margin)
+
+	var stack := VBoxContainer.new()
+	margin.add_child(stack)
+
+	info_title = Label.new()
+	info_title.text = ""
+	info_title.add_theme_font_override("font", font)
+	info_title.add_theme_font_size_override("font_size", 24)
+	stack.add_child(info_title)
+
+	info_body = RichTextLabel.new()
+	info_body.bbcode_enabled = true
+	info_body.custom_minimum_size = Vector2(380, 180)
+	info_body.add_theme_font_override("normal_font", font)
+	stack.add_child(info_body)
+
+	var back_btn := Button.new()
+	back_btn.text = "BACK"
+	back_btn.add_theme_font_override("font", font)
+	back_btn.pressed.connect(func(): info_panel.visible = false)
+	stack.add_child(back_btn)
+
+	play_btn.grab_focus()
+
+func _on_play() -> void:
+	GameState.reset()
+	SceneDirector.request_transition(&"name_entry")
+
+func _on_controls() -> void:
+	if info_panel and info_title and info_body:
+		info_title.text = "CONTROLS"
+		info_body.text = (
+			"[b]NAVIGATE[/b]  Arrow keys / WASD — steer the submarine\n"
+			+ "[b]DIVE[/b]  Shift — descend, Space — ascend\n"
+			+ "[b]FIRE[/b]  Left click / Ctrl — torpedoes\n"
+			+ "[b]NUKE[/b]  N — nuke missile (if carried)\n"
+			+ "[b]SONAR[/b]  Tab — ping for islands\n"
+			+ "[b]INTERACT[/b]  E — docks, pubs, loot\n"
+			+ "[b]PAUSE[/b]  Esc"
+		)
+		info_panel.visible = true
+
+func _on_about() -> void:
+	if info_panel and info_title and info_body:
+		info_title.text = "ABOUT"
+		info_body.text = (
+			"A post-apocalyptic flooded world. Nuclear war melted the ice caps and "
+			+ "drowned the continents. You are a submarine pirate captain. Hunt ships "
+			+ "and rival subs for gold, then find islands with pubs to trade rum for "
+			+ "gold and buy torpedoes, nuke missiles, and a parrot that helps you "
+			+ "find more pubs.\n\n"
+			+ "Beware trap islands — pirate coves where you must fight."
+		)
+		info_panel.visible = true
+
+func _on_exit() -> void:
+	get_tree().quit()
