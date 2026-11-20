@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/monster.gd" id="1_mon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shark.png" id="2_tex"]
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 16.0
 
@@ -9,3 +10,7 @@ script = ExtResource("1_mon")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+scale = Vector2(0.5, 0.5)

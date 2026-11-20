@@ -32,7 +32,22 @@
 - [x] Audio, VFX, juice
 - [x] Balancing pass
 
+## Phase 6 — Sprite Art & Animation (10 steps)
+- [x] Generate base sprite set for submarine, monsters, treasure, islands, torpedoes
+- [ ] Create sprite sheets with idle/move/attack/death animation frames
+- [ ] Replace ColorRect placeholders with AnimatedSprite2D nodes
+- [ ] Add parallax water, light shafts, bubbles, and debris VFX
+- [ ] Implement boss animation states (Kraken tentacles, diver suit)
+- [ ] Add UI icons for gold, rum, ammo, upgrades, parrot
+- [ ] Integrate sprite animations with gameplay events (damage, loot, victory)
+- [ ] Add particle effects for explosions, splashes, and smoke
+- [ ] Optimize sprite atlases and import settings for web export
+- [ ] Produce trailer/store promotional image and final media assets
+
 ## Phase 5 — Release
+- [x] Playtest & bug bash
+- [x] Export builds
+- [x] Store page & trailer
 - [x] Playtest & bug bash
 - [x] Export builds
 - [x] Store page & trailer
