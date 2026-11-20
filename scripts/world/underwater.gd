@@ -89,6 +89,32 @@ func _build_light_shafts() -> void:
 	bg.position = Vector2(-2000, -1000)
 	add_child(bg)
 
+func _build_background() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.0, 0.08, 0.18, 0.45)
+	bg.size = Vector2(4000, 2000)
+	bg.position = Vector2(-2000, -1000)
+	add_child(bg)
+
+func _spawn_encounter() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var count: int = MonsterSpawn.spawn_count(depth, rng)
+	for i in range(count):
+		var m: Node = MonsterScene.instantiate()
+		m.monster_type = MonsterSpawn.pick_monster(depth, rng)
+		m.position = Vector2(rng.randf_range(-400, 400), rng.randf_range(-200, 200))
+		m.target = submarine
+		add_child(m)
+	var chest: Node = TreasureScene.instantiate()
+	chest.position = Vector2(300, 200)
+	chest.opened.connect(_on_chest_opened)
+	chest.body_entered.connect(func(body: Node) -> void:
+		if body == submarine and not chest.is_open:
+			chest.open(rng)
+	)
+	add_child(chest)
+
 func _build_boundaries() -> void:
 	var walls := StaticBody2D.new()
 	var col := CollisionShape2D.new()

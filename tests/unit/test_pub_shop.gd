@@ -28,6 +28,8 @@ func test_buy_depth_charge() -> void:
 	var r: Dictionary = PubShopScript.buy_depth_charge(200, 150)
 	assert_true(r["success"])
 	assert_eq(r["charges"], 1)
+
+func test_buy_upgrade() -> void:
 	var u: Dictionary = {"engine_speed": 0}
 	var r: Dictionary = PubShopScript.buy_upgrade(200, u, "engine_speed", 100)
 	assert_true(r["success"])

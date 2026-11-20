@@ -1,70 +1,122 @@
 extends Control
 
 const FONT_PATH: String = "res://assets/fonts/AtomicAge-Regular.ttf"
+const SubmarineScene: PackedScene = preload("res://scenes/actors/submarine.tscn")
+const MonsterScene: PackedScene = preload("res://scenes/actors/monster.tscn")
+const TorpedoScene: PackedScene = preload("res://scenes/actors/torpedo.tscn")
+const DepthChargeScene: PackedScene = preload("res://scenes/actors/depth_charge.tscn")
+const ExplosionScene: PackedScene = preload("res://scenes/effects/explosion.tscn")
 
 var font: FontFile = null
-var status: Label = null
+var arena: Node2D = null
+var submarine: CharacterBody2D = null
+var hud: Label = null
+var depth: int = 40
 var waves_left: int = 0
-var captain_hp: int = 0
+var wave_timer: float = 0.0
+var spawning: bool = false
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
-	waves_left = PirateCove.encounter_waves(40)
-	captain_hp = PirateCove.captain_health(40)
+	waves_left = PirateCove.encounter_waves(depth)
 	_build_ui()
+	_build_arena()
+	_spawn_wave()
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.15, 0.05, 0.05)
+	bg.color = Color(0.15, 0.05, 0.05, 0.6)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
-	var title := Label.new()
-	title.text = "PIRATE COVE - TRAP!"
-	title.position = Vector2(40, 30)
-	title.add_theme_font_override("font", font)
-	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_color", Color(0.95, 0.4, 0.4))
-	add_child(title)
+	hud = Label.new()
+	hud.position = Vector2(20, 20)
+	hud.add_theme_font_override("font", font)
+	hud.add_theme_font_size_override("font_size", 18)
+	hud.add_theme_color_override("font_color", Color(0.95, 0.8, 0.8))
+	add_child(hud)
+	_update_hud()
 
-	status = Label.new()
-	status.position = Vector2(40, 100)
-	status.add_theme_font_override("font", font)
-	status.add_theme_font_size_override("font_size", 20)
-	add_child(status)
-	_update_status()
+func _build_arena() -> void:
+	arena = Node2D.new()
+	add_child(arena)
+	submarine = SubmarineScene.instantiate()
+	submarine.position = Vector2(0, 0)
+	arena.add_child(submarine)
+	var cam := Camera2D.new()
+	cam.enabled = true
+	submarine.add_child(cam)
 
-	var fight_btn := Button.new()
-	fight_btn.text = "FIGHT (auto-resolve)"
-	fight_btn.position = Vector2(40, 180)
-	fight_btn.custom_minimum_size = Vector2(260, 48)
-	fight_btn.add_theme_font_override("font", font)
-	fight_btn.pressed.connect(_resolve_fight)
-	add_child(fight_btn)
-
-	var flee_btn := Button.new()
-	flee_btn.text = "FLEE"
-	flee_btn.position = Vector2(40, 240)
-	flee_btn.custom_minimum_size = Vector2(260, 48)
-	flee_btn.add_theme_font_override("font", font)
-	flee_btn.pressed.connect(func(): SceneDirector.request_transition(&"underwater"))
-	add_child(flee_btn)
-
-func _update_status() -> void:
-	status.text = "Waves: %d   Captain HP: %d" % [waves_left, captain_hp]
-
-func _resolve_fight() -> void:
-	# Simple auto-resolve: torpedoes deal damage
-	var dmg: int = GameState.torpedoes * 20
-	captain_hp = max(0, captain_hp - dmg)
-	GameState.torpedoes = 0
-	waves_left = max(0, waves_left - 1)
-	if captain_hp <= 0 and waves_left <= 0:
-		var rng := RandomNumberGenerator.new()
-		rng.randomize()
-		GameState.gold += PirateCove.reward_gold(40, rng)
-		SaveSystem.save_game()
-		status.text = "Victory! Loot taken."
+func _spawn_wave() -> void:
+	if waves_left <= 0:
+		_victory()
 		return
-	_update_status()
-	status.text += "  (Captain still standing)"
+	waves_left -= 1
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var count: int = MonsterSpawn.spawn_count(depth, rng)
+	for i in range(count):
+		var m: Node = MonsterScene.instantiate()
+		m.monster_type = MonsterSpawn.pick_monster(depth, rng)
+		m.position = Vector2(rng.randf_range(-300, 300), rng.randf_range(-200, 200))
+		m.target = submarine
+		arena.add_child(m)
+	# captain
+	var cap: Node = MonsterScene.instantiate()
+	cap.monster_type = "diver_pirate"
+	cap.hp = PirateCove.captain_health(depth)
+	cap.damage = 10
+	cap.position = Vector2(0, -250)
+	cap.target = submarine
+	arena.add_child(cap)
+	_update_hud()
+
+func _process(delta: float) -> void:
+	if submarine == null or submarine.hull_hp <= 0:
+		SceneDirector.request_transition(&"main_menu")
+		return
+	# check enemies
+	var enemies: Array = arena.get_children().filter(func(n): return n.is_in_group("monsters"))
+	if enemies.is_empty() and not spawning:
+		spawning = true
+		wave_timer = 2.0
+	if spawning:
+		wave_timer -= delta
+		if wave_timer <= 0:
+			spawning = false
+			_spawn_wave()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if submarine == null:
+			return
+		var torpedo: Node = TorpedoScene.instantiate()
+		torpedo.global_position = submarine.global_position
+		var dir: Vector2 = (get_global_mouse_position() - submarine.global_position).normalized()
+		torpedo.direction = dir
+		arena.add_child(torpedo)
+		AudioManager.play_sfx("res://assets/audio/sfx_torpedo.wav")
+	if event is InputEventKey and event.pressed and event.keycode == KEY_D:
+		if GameState.depth_charges > 0 and submarine != null:
+			GameState.depth_charges -= 1
+			var dc: Node = DepthChargeScene.instantiate()
+			dc.global_position = submarine.global_position
+			arena.add_child(dc)
+			AudioManager.play_sfx("res://assets/audio/sfx_torpedo.wav")
+	_update_hud()
+
+func _update_hud() -> void:
+	if hud == null:
+		return
+	hud.text = "TRAP COVE  Waves left: %d  Hull: %d  Torp: %d  DC: %d" % [
+		waves_left, submarine.hull_hp if submarine else 0, GameState.torpedoes, GameState.depth_charges
+	]
+
+func _victory() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	GameState.gold += PirateCove.reward_gold(depth, rng)
+	SaveSystem.save_game()
+	hud.text = "Victory! Returning to sea..."
+	await get_tree().create_timer(1.5).timeout
+	SceneDirector.request_transition(&"underwater")

@@ -14,6 +14,7 @@ signal oxygen_changed(oxygen: int)
 var fuel: int = 100
 var oxygen: int = 100
 var hull_hp: int = 100
+var engine_level: int = 0
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 func _ready() -> void:
