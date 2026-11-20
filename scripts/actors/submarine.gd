@@ -56,7 +56,9 @@ func _consume(delta: float) -> void:
 		oxygen_changed.emit(oxygen)
 
 func take_damage(amount: int) -> void:
-	hull_hp = max(0, hull_hp - amount)
+	var armor: int = int(GameState.upgrades.get("hull_armor", 0)) * 5
+	var effective: int = max(0, amount - armor)
+	hull_hp = max(0, hull_hp - effective)
 	GameState.hull_hp = hull_hp
 	AudioManager.play_sfx("res://assets/audio/sfx_damage.wav")
 	hull_changed.emit(hull_hp)

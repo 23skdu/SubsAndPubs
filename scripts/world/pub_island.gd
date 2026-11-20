@@ -167,6 +167,17 @@ func _build_ui() -> void:
 				return
 			GameState.gold -= cost
 			GameState.upgrades = Upgrades.apply_upgrade(GameState.upgrades, key)
+			# apply stat changes
+			match key:
+				"cargo_space":
+					GameState.cargo_capacity += 10
+				"hull_armor":
+					GameState.max_hull += 10
+					GameState.hull_hp = GameState.max_hull
+				"sonar_range":
+					GameState.sonar_range += 15
+				"parrot_tier":
+					GameState.has_parrot = true
 			SaveSystem.save_game()
 			_refresh(info)
 			status.text = "%s upgraded." % key

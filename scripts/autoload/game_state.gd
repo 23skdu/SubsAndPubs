@@ -15,6 +15,7 @@ var hull_hp: int = 100
 var max_hull: int = 100
 var cargo_weight: int = 0
 var cargo_capacity: int = 50
+var sonar_range: int = 100
 var has_parrot: bool = false
 var upgrades: Dictionary = {
 	"engine_speed": 0,
@@ -42,6 +43,7 @@ func reset() -> void:
 	max_hull = 100
 	cargo_weight = 0
 	cargo_capacity = 50
+	sonar_range = 100
 	has_parrot = false
 	upgrades = {
 		"engine_speed": 0,

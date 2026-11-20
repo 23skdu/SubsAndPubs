@@ -19,6 +19,7 @@ func save_game() -> void:
 		"max_hull": GameState.max_hull,
 		"cargo_weight": GameState.cargo_weight,
 		"cargo_capacity": GameState.cargo_capacity,
+		"sonar_range": GameState.sonar_range,
 		"has_parrot": GameState.has_parrot,
 		"upgrades": GameState.upgrades,
 	}
@@ -54,6 +55,7 @@ func load_game() -> bool:
 	GameState.max_hull = int(data.get("max_hull", 100))
 	GameState.cargo_weight = int(data.get("cargo_weight", 0))
 	GameState.cargo_capacity = int(data.get("cargo_capacity", 50))
+	GameState.sonar_range = int(data.get("sonar_range", 100))
 	GameState.has_parrot = bool(data.get("has_parrot", false))
 	GameState.upgrades = data.get("upgrades", GameState.upgrades)
 	return true
