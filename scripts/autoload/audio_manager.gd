@@ -19,6 +19,15 @@ func play_music(path: String, loop: bool = true) -> void:
 	music_player.stream = stream
 	music_player.play()
 
-func stop_music() -> void:
+func play_sfx(path: String) -> void:
+	var stream: AudioStream = load(path) as AudioStream
+	if stream == null:
+		return
+	var p: AudioStreamPlayer = AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = -8.0
+	add_child(p)
+	p.play()
+	p.finished.connect(func(): p.queue_free())
 	if music_player:
 		music_player.stop()

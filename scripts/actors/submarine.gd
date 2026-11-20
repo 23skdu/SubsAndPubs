@@ -58,6 +58,7 @@ func _consume(delta: float) -> void:
 func take_damage(amount: int) -> void:
 	hull_hp = max(0, hull_hp - amount)
 	GameState.hull_hp = hull_hp
+	AudioManager.play_sfx("res://assets/audio/sfx_damage.wav")
 	hull_changed.emit(hull_hp)
 	# flash
 	var sprite: Node = get_node_or_null("AnimatedSprite2D")

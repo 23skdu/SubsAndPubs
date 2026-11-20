@@ -62,7 +62,7 @@
 - [x] Add defeat consequences and respawn at last pub
 - [x] Implement multi-wave trap cove combat
 - [x] Enforce cargo capacity when collecting loot
-- [ ] Add SFX for torpedoes, depth charges, damage, and UI
+- [x] Add SFX for torpedoes, depth charges, damage, and UI
 - [ ] Add save slot selection UI
 - [ ] Add accessibility and mobile control options
 - [ ] Add procedural region generation and travel UI

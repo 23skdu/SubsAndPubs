@@ -31,4 +31,5 @@ func _explode() -> void:
 	ex.global_position = global_position
 	if get_tree().current_scene:
 		get_tree().current_scene.add_child(ex)
+	AudioManager.play_sfx("res://assets/audio/sfx_explosion.wav")
 	queue_free()

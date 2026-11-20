@@ -176,6 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var dir: Vector2 = (get_global_mouse_position() - submarine.global_position).normalized()
 		torpedo.direction = dir
 		add_child(torpedo)
+		AudioManager.play_sfx("res://assets/audio/sfx_torpedo.wav")
 	if event is InputEventKey and event.pressed and event.keycode == KEY_D:
 		if GameState.depth_charges > 0 and submarine != null:
 			GameState.depth_charges -= 1
