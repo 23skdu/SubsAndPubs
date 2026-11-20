@@ -168,13 +168,7 @@ func _build_backdrop() -> void:
 	add_child(subtitle)
 
 func _build_music() -> void:
-	var player := AudioStreamPlayer.new()
-	player.stream = load(MUSIC_PATH) as AudioStream
-	if player.stream is AudioStreamWAV:
-		(player.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-	player.autoplay = true
-	player.volume_db = -6.0
-	add_child(player)
+	AudioManager.play_music(MUSIC_PATH, true)
 
 func _build_menu() -> void:
 	var panel := VBoxContainer.new()

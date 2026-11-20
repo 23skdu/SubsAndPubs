@@ -8,7 +8,7 @@ config_version=5
 
 config/name="NookNook's Subs & Pubs"
 config/description="Post-apocalyptic nuclear submarine pirate RPG."
-config/version="0.1.0"
+config/version="1.0.0"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7")
 config/icon="res://icon.svg"

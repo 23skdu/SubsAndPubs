@@ -14,6 +14,7 @@ var depth: int = 40
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
+	AudioManager.play_music("res://assets/audio/gameplay_ambient.wav", true)
 	_build_3d_backdrop()
 	_build_background()
 	_build_light_shafts()
