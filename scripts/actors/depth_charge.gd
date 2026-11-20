@@ -1,5 +1,7 @@
 extends Area2D
 
+const ExplosionScene: PackedScene = preload("res://scenes/effects/explosion.tscn")
+
 @export var sink_speed: float = 80.0
 @export var fuse_time: float = 2.0
 @export var damage: int = 150
@@ -25,4 +27,8 @@ func _explode() -> void:
 	for body in get_overlapping_bodies():
 		if body.is_in_group("monsters") and body.has_method("take_damage"):
 			body.take_damage(damage)
+	var ex: Node = ExplosionScene.instantiate()
+	ex.global_position = global_position
+	if get_tree().current_scene:
+		get_tree().current_scene.add_child(ex)
 	queue_free()
