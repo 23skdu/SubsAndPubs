@@ -123,11 +123,16 @@ func _build_hud() -> void:
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
 		return
-	hud_label.text = "HULL %d  FUEL %d  O2 %d  DEPTH %dm  TORP %d  DC %d" % [
+	var text: String = "HULL %d  FUEL %d  O2 %d  DEPTH %dm  TORP %d  DC %d" % [
 		submarine.hull_hp, submarine.fuel, submarine.oxygen, depth, GameState.torpedoes, GameState.depth_charges
 	]
+	if GameState.has_parrot:
+		text += "  PARROT: " + Parrot.hint_for({"is_pub": false})
+	hud_label.text = text
 
-func _spawn_encounter() -> void:
+func _process(_delta: float) -> void:
+	if submarine and submarine.hull_hp <= 0:
+		SceneDirector.request_transition(&"main_menu")
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var count: int = MonsterSpawn.spawn_count(depth, rng)
@@ -142,10 +147,25 @@ func _spawn_encounter() -> void:
 	# Treasure chest
 	var chest: Node = TreasureScene.instantiate()
 	chest.position = Vector2(300, 200)
+	chest.opened.connect(_on_chest_opened)
+	chest.body_entered.connect(func(body: Node) -> void:
+		if body == submarine and not chest.is_open:
+			chest.open(rng)
+	)
 	add_child(chest)
 
-func _spawn_placeholders() -> void:
-	pass
+func _on_chest_opened(loot: Dictionary) -> void:
+	GameState.gold += int(loot.get("gold", 0))
+	var rum: int = int(loot.get("rum", 0))
+	var ammo: int = int(loot.get("torpedoes", 0))
+	# enforce cargo capacity
+	var rum_weight: int = rum * 2
+	var ammo_weight: int = ammo * 1
+	if Cargo.can_add(GameState.cargo_weight, rum_weight + ammo_weight, GameState.cargo_capacity):
+		GameState.rum += rum
+		GameState.torpedoes += ammo
+		GameState.cargo_weight += rum_weight + ammo_weight
+	_update_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

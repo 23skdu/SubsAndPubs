@@ -7,6 +7,14 @@ var rum: int = 0
 var torpedoes: int = 10
 var nuke_missiles: int = 0
 var depth_charges: int = 0
+var fuel: int = 100
+var oxygen: int = 100
+var max_fuel: int = 100
+var max_oxygen: int = 100
+var hull_hp: int = 100
+var max_hull: int = 100
+var cargo_weight: int = 0
+var cargo_capacity: int = 50
 var has_parrot: bool = false
 var upgrades: Dictionary = {
 	"engine_speed": 0,
@@ -26,6 +34,14 @@ func reset() -> void:
 	torpedoes = Constants.STARTING_TORPEDOES
 	nuke_missiles = 0
 	depth_charges = 0
+	fuel = 100
+	oxygen = 100
+	max_fuel = 100
+	max_oxygen = 100
+	hull_hp = 100
+	max_hull = 100
+	cargo_weight = 0
+	cargo_capacity = 50
 	has_parrot = false
 	upgrades = {
 		"engine_speed": 0,

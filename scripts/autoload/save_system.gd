@@ -11,6 +11,14 @@ func save_game() -> void:
 		"torpedoes": GameState.torpedoes,
 		"nuke_missiles": GameState.nuke_missiles,
 		"depth_charges": GameState.depth_charges,
+		"fuel": GameState.fuel,
+		"oxygen": GameState.oxygen,
+		"max_fuel": GameState.max_fuel,
+		"max_oxygen": GameState.max_oxygen,
+		"hull_hp": GameState.hull_hp,
+		"max_hull": GameState.max_hull,
+		"cargo_weight": GameState.cargo_weight,
+		"cargo_capacity": GameState.cargo_capacity,
 		"has_parrot": GameState.has_parrot,
 		"upgrades": GameState.upgrades,
 	}
@@ -38,6 +46,14 @@ func load_game() -> bool:
 	GameState.torpedoes = int(data.get("torpedoes", Constants.STARTING_TORPEDOES))
 	GameState.nuke_missiles = int(data.get("nuke_missiles", 0))
 	GameState.depth_charges = int(data.get("depth_charges", 0))
+	GameState.fuel = int(data.get("fuel", 100))
+	GameState.oxygen = int(data.get("oxygen", 100))
+	GameState.max_fuel = int(data.get("max_fuel", 100))
+	GameState.max_oxygen = int(data.get("max_oxygen", 100))
+	GameState.hull_hp = int(data.get("hull_hp", 100))
+	GameState.max_hull = int(data.get("max_hull", 100))
+	GameState.cargo_weight = int(data.get("cargo_weight", 0))
+	GameState.cargo_capacity = int(data.get("cargo_capacity", 50))
 	GameState.has_parrot = bool(data.get("has_parrot", false))
 	GameState.upgrades = data.get("upgrades", GameState.upgrades)
 	return true

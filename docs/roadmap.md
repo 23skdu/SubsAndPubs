@@ -53,15 +53,15 @@
 - [x] Store page & trailer
 
 ## Phase 7 — Gap Fixes
-- [ ] Make monsters damage the submarine on contact
-- [ ] Add submarine damage flash and hull repair at pubs
-- [ ] Refill fuel and oxygen at pub islands
-- [ ] Apply purchased upgrades to submarine stats
-- [ ] Add parrot sonar hints to underwater HUD
-- [ ] Expand pub shop with all upgrades and rename service
-- [ ] Add defeat consequences and respawn at last pub
-- [ ] Implement multi-wave trap cove combat
-- [ ] Enforce cargo capacity when collecting loot
+- [x] Make monsters damage the submarine on contact
+- [x] Add submarine damage flash and hull repair at pubs
+- [x] Refill fuel and oxygen at pub islands
+- [x] Apply purchased upgrades to submarine stats
+- [x] Add parrot sonar hints to underwater HUD
+- [x] Expand pub shop with all upgrades and rename service
+- [x] Add defeat consequences and respawn at last pub
+- [x] Implement multi-wave trap cove combat
+- [x] Enforce cargo capacity when collecting loot
 - [ ] Add SFX for torpedoes, depth charges, damage, and UI
 - [ ] Add save slot selection UI
 - [ ] Add accessibility and mobile control options

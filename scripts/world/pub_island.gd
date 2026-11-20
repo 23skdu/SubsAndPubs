@@ -126,8 +126,60 @@ func _build_ui() -> void:
 		status.text = "Multi-torpedo upgraded."
 	)
 
-	_add_btn(btns, "Repair Hull (scrap)", func():
-		status.text = "Repair at sea with scrap."
+	_add_btn(btns, "Refill Fuel (20g)", func():
+		if GameState.gold < 20:
+			status.text = "Need 20 gold."
+			return
+		GameState.gold -= 20
+		GameState.fuel = GameState.max_fuel
+		SaveSystem.save_game()
+		_refresh(info)
+		status.text = "Refueled."
+	)
+
+	_add_btn(btns, "Refill Oxygen (20g)", func():
+		if GameState.gold < 20:
+			status.text = "Need 20 gold."
+			return
+		GameState.gold -= 20
+		GameState.oxygen = GameState.max_oxygen
+		SaveSystem.save_game()
+		_refresh(info)
+		status.text = "Oxygen refilled."
+	)
+	_add_btn(btns, "Repair Hull (30g)", func():
+		if GameState.gold < 30:
+			status.text = "Need 30 gold."
+			return
+		GameState.gold -= 30
+		GameState.hull_hp = GameState.max_hull
+		SaveSystem.save_game()
+		_refresh(info)
+		status.text = "Hull repaired."
+	)
+
+	for key in ["hull_armor", "sonar_range", "cargo_space", "parrot_tier"]:
+		_add_btn(btns, "Upgrade %s (gold)" % key, func():
+			var lvl: int = int(GameState.upgrades.get(key, 0))
+			var cost: int = Economy.upgrade_cost(key, lvl)
+			if GameState.gold < cost:
+				status.text = "Need %d gold." % cost
+				return
+			GameState.gold -= cost
+			GameState.upgrades = Upgrades.apply_upgrade(GameState.upgrades, key)
+			SaveSystem.save_game()
+			_refresh(info)
+			status.text = "%s upgraded." % key
+		)
+
+	_add_btn(btns, "Rename Captain (50g)", func():
+		if GameState.gold < 50:
+			status.text = "Need 50 gold."
+			return
+		GameState.gold -= 50
+		GameState.pirate_name = "Renamed Pirate"
+		SaveSystem.save_game()
+		status.text = "Captain renamed."
 	)
 
 	_add_btn(btns, "Leave Island", func():
