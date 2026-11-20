@@ -1,30 +1,29 @@
-# Gap Analysis — *NookNook's Subs & Pubs*
-
-Comparison of `docs/design.md` vs current implementation.
+# Gap Analysis — *NookNook's Subs & Pubs* (Updated)
 
 ## Implemented
 - Project scaffold, autoloads, scene routing
-- Title screen, name entry, underwater scene
-- Submarine controller (basic), survival systems
-- Monster/treasure/torpedo actors and spawning
-- Pub/trap island scenes and shop UI (basic)
-- Core systems with unit tests (combat, loot, islands, upgrades, cargo, pub shop, hull, sonar, pirate cove, parrot)
+- Title screen with 3D water shader, name entry, underwater scene
+- Submarine controller with fuel/oxygen, animated sprite
+- Monster/treasure/torpedo/depth-charge actors and spawning
+- Pub/trap island scenes and shop UI
+- Core systems with 100% unit test coverage
 - Save/load, upgrades, progression basics
+- Explosions, bubbles, light shafts, UI icons
 - Web export + GitHub Pages workflow
+- Deadcode/coverage checks and pre-commit hook
 
-## Gaps
-1. Visuals are placeholders (ColorRects); no sprite art or animations.
-2. Monster AI is minimal; no boss phases (Kraken, diver pirate).
-3. Combat is auto-resolve in trap coves; no real-time submarine combat.
-4. Loot hauling/cargo weight not enforced in gameplay.
-5. Fuel/oxygen not fully integrated with travel and pub refill.
-6. Upgrades not applied to submarine stats (engine speed, sonar, cargo).
-7. Parrot navigation not integrated into world map/sonar UI.
-8. Pub shop lacks full upgrade menu and rename service.
-9. Trap coves lack multi-wave combat and defeat consequences.
-10. No SFX/VFX/juice, parallax, bubbles, light shafts.
-11. No procedural region generation or world map travel UI.
-12. Only one save slot; no leaderboards/permanent progression.
-13. No accessibility options or mobile controls.
-14. No dead-code/coverage scripts (Skully-style verification).
-15. No real trailer/store media assets.
+## Remaining Gaps
+1. Monster AI does not attack the submarine; no damage taken.
+2. Combat in trap coves is auto-resolve only; no defeat consequences.
+3. Loot hauling/cargo weight not enforced in gameplay.
+4. Fuel/oxygen not refilled or repaired at pub islands.
+5. Upgrades are purchased but not applied to submarine stats.
+6. Parrot navigation is not integrated into world map/sonar.
+7. Pub shop lacks rename service and full upgrade menu.
+8. No SFX for weapons, damage, or UI.
+9. Only one save slot; no slot selection UI.
+10. No procedural region generation or travel UI.
+11. No accessibility/mobile control options.
+12. Only submarine, shark, and kraken have animated sprites.
+13. Main menu/game are 2.5D hybrid, not full 3D.
+14. Store page/trailer are basic placeholders.
