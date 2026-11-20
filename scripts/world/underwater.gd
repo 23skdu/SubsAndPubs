@@ -16,6 +16,8 @@ func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
 	_build_3d_backdrop()
 	_build_background()
+	_build_light_shafts()
+	_build_bubbles()
 	_build_boundaries()
 	_build_submarine()
 	_build_hud()
@@ -56,7 +58,30 @@ func _build_3d_backdrop() -> void:
 	light.rotation_degrees = Vector3(-40, 20, 0)
 	world.add_child(light)
 
-func _build_background() -> void:
+func _build_bubbles() -> void:
+	var particles := CPUParticles2D.new()
+	particles.amount = 40
+	particles.lifetime = 4.0
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	particles.emission_rect_extents = Vector2(640, 360)
+	particles.direction = Vector2(0, -1)
+	particles.spread = 20.0
+	particles.initial_velocity_min = 20.0
+	particles.initial_velocity_max = 60.0
+	particles.scale_amount_min = 2.0
+	particles.scale_amount_max = 5.0
+	particles.color = Color(0.7, 0.9, 1.0, 0.4)
+	add_child(particles)
+
+func _build_light_shafts() -> void:
+	for i in range(4):
+		var shaft := ColorRect.new()
+		shaft.color = Color(1.0, 0.95, 0.7, 0.08)
+		shaft.size = Vector2(60, 720)
+		shaft.position = Vector2(100 + i*280, 0)
+		shaft.rotation_degrees = -15
+		shaft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(shaft)
 	var bg := ColorRect.new()
 	bg.color = Color(0.0, 0.08, 0.18, 0.45)
 	bg.size = Vector2(4000, 2000)
