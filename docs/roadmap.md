@@ -69,3 +69,15 @@
 - [x] Add animated sprites for squid, skeleton, diver, treasure
 - [ ] Upgrade main menu and game to full 3D scenes
 - [ ] Improve store page and trailer media
+
+## Phase 8 — Remaining Gap Fixes
+- [ ] Implement real-time trap cove combat waves
+- [ ] Apply hull, sonar, cargo, and parrot upgrades to gameplay
+- [ ] Integrate parrot with sonar detection and hints
+- [ ] Add loot hauling UI and cargo management
+- [ ] Add save slot selection UI
+- [ ] Add accessibility and mobile control options
+- [ ] Upgrade main menu and game to full 3D
+- [ ] Add animated sprites for treasure chest and bosses
+- [ ] Implement boss phases for Kraken and diver pirate
+- [ ] Improve store page and trailer media
