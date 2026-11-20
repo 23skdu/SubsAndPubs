@@ -65,7 +65,7 @@
 - [x] Add SFX for torpedoes, depth charges, damage, and UI
 - [ ] Add save slot selection UI
 - [ ] Add accessibility and mobile control options
-- [ ] Add procedural region generation and travel UI
+- [x] Add procedural region generation and travel UI
 - [x] Add animated sprites for squid, skeleton, diver, treasure
 - [ ] Upgrade main menu and game to full 3D scenes
 - [ ] Improve store page and trailer media
