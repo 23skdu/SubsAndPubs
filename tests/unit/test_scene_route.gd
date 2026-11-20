@@ -14,3 +14,11 @@ func test_cannot_transition_same_key() -> void:
 
 func test_path_for() -> void:
 	assert_eq(SceneRouteScript.path_for(&"main_menu"), "res://scenes/ui/main_menu.tscn")
+
+func test_all_keys() -> void:
+	var keys: Array = SceneRouteScript.all_keys()
+	assert_true(keys.size() > 0)
+
+func test_destinations_for() -> void:
+	var dests: Array = SceneRouteScript.destinations_for(&"boot")
+	assert_true(dests.size() > 0)
