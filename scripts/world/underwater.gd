@@ -1,6 +1,9 @@
 extends Node2D
 
 const SubmarineScene: PackedScene = preload("res://scenes/actors/submarine.tscn")
+const MonsterScene: PackedScene = preload("res://scenes/actors/monster.tscn")
+const TreasureScene: PackedScene = preload("res://scenes/actors/treasure_chest.tscn")
+const TorpedoScene: PackedScene = preload("res://scenes/actors/torpedo.tscn")
 const FONT_PATH: String = "res://assets/fonts/AtomicAge-Regular.ttf"
 
 var font: FontFile = null
@@ -14,7 +17,7 @@ func _ready() -> void:
 	_build_boundaries()
 	_build_submarine()
 	_build_hud()
-	_spawn_placeholders()
+	_spawn_encounter()
 
 func _build_background() -> void:
 	var bg := ColorRect.new()
@@ -62,14 +65,34 @@ func _update_hud() -> void:
 		submarine.hull_hp, submarine.fuel, submarine.oxygen, depth
 	]
 
-func _spawn_placeholders() -> void:
-	# Placeholder treasure chest
-	var chest := ColorRect.new()
-	chest.color = Color(0.7, 0.5, 0.2)
-	chest.size = Vector2(40, 30)
+func _spawn_encounter() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var count: int = MonsterSpawn.spawn_count(depth, rng)
+	for i in range(count):
+		var m: Node = MonsterScene.instantiate()
+		m.monster_type = MonsterSpawn.pick_monster(depth, rng)
+		m.position = Vector2(rng.randf_range(-400, 400), rng.randf_range(-200, 200))
+		if m.has_method("set_target"):
+			pass
+		m.target = submarine
+		add_child(m)
+	# Treasure chest
+	var chest: Node = TreasureScene.instantiate()
 	chest.position = Vector2(300, 200)
 	add_child(chest)
 
+func _spawn_placeholders() -> void:
+	pass
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if submarine == null:
+			return
+		var torpedo: Node = TorpedoScene.instantiate()
+		torpedo.global_position = submarine.global_position
+		var dir: Vector2 = (get_global_mouse_position() - submarine.global_position).normalized()
+		torpedo.direction = dir
+		add_child(torpedo)
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		SceneDirector.request_transition(&"main_menu")
