@@ -1,0 +1,32 @@
+class_name PubShop
+extends RefCounted
+
+const TORPEDO_PRICE: int = 10
+const NUKE_PRICE: int = 500
+const PARROT_PRICE: int = 200
+
+static func trade_rum_to_gold(rum_amount: int, rate: int = 5) -> int:
+	return rum_amount * rate
+
+static func buy_torpedoes(gold: int, count: int, price_per: int = TORPEDO_PRICE) -> Dictionary:
+	var cost: int = count * price_per
+	if gold < cost:
+		return {"success": false, "gold": gold, "torpedoes": 0}
+	return {"success": true, "gold": gold - cost, "torpedoes": count}
+
+static func buy_nuke(gold: int, price: int = NUKE_PRICE) -> Dictionary:
+	if gold < price:
+		return {"success": false, "gold": gold, "missiles": 0}
+	return {"success": true, "gold": gold - price, "missiles": 1}
+
+static func buy_parrot(gold: int, price: int = PARROT_PRICE) -> Dictionary:
+	if gold < price:
+		return {"success": false, "gold": gold, "parrot": false}
+	return {"success": true, "gold": gold - price, "parrot": true}
+
+static func buy_upgrade(gold: int, upgrades: Dictionary, key: String, economy_cost: int) -> Dictionary:
+	if gold < economy_cost:
+		return {"success": false, "gold": gold, "upgrades": upgrades}
+	var new_upgrades: Dictionary = upgrades.duplicate(true)
+	new_upgrades[key] = int(new_upgrades.get(key, 0)) + 1
+	return {"success": true, "gold": gold - economy_cost, "upgrades": new_upgrades}

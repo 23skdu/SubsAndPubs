@@ -175,6 +175,25 @@ the player can't trivially avoid traps — but parrot hints and sonar reduce ris
 - Procedural vs hand-authored regions?
 - Nuke missile scarcity / cooldown balance.
 
-## 14. Roadmap
+## 14. Implemented Core Systems (Godot 4.7.2)
+
+Pure, unit-tested logic lives in `scripts/core/`:
+
+- `MonsterSpawn` — depth-banded monster pools, spawn counts, treasure bosses.
+- `LootTable` — wreck, chest, and defeated-pirate loot rolls.
+- `IslandGenerator` — pub vs trap island generation with parrot hints.
+- `Combat` — damage, torpedoes, nukes, defeat checks.
+- `Navigation` — fuel cost, oxygen drain, depth limits.
+- `Upgrades` — upgrade levels and torpedo/nuke capacity.
+- `Cargo` — cargo weight handling.
+- `PubShop` — rum→gold trade and purchases.
+- `Hull` — repairs and armor damage.
+- `Sonar` — island detection range.
+- `PirateCove` — trap encounter waves and rewards.
+- `Parrot` — pub island finding and hints.
+
+All are covered by GUT tests in `tests/unit/`.
+
+## 15. Roadmap
 
 See `docs/roadmap.md`.
