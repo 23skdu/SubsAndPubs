@@ -13,14 +13,57 @@ var info_body: RichTextLabel = null
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
+	_build_3d_backdrop()
 	_build_backdrop()
 	_build_music()
 	_build_menu()
 	accessibility_name = "Main menu"
 
+func _build_3d_backdrop() -> void:
+	var container := SubViewportContainer.new()
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.stretch = true
+	add_child(container)
+	move_child(container, 0)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	container.add_child(viewport)
+
+	var world := Node3D.new()
+	viewport.add_child(world)
+
+	var cam := Camera3D.new()
+	cam.position = Vector3(0, 8, 12)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 0))
+	world.add_child(cam)
+
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(40, 40)
+	plane.subdivide_width = 64
+	plane.subdivide_depth = 64
+	water.mesh = plane
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/water.gdshader") as Shader
+	water.material_override = mat
+	world.add_child(water)
+
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-45, 30, 0)
+	world.add_child(light)
+
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.05, 0.1, 0.2)
+	env.environment = environment
+	world.add_child(env)
+
 func _build_backdrop() -> void:
 	var sky := ColorRect.new()
-	sky.color = Color(0.05, 0.12, 0.28)
+	sky.color = Color(0.05, 0.12, 0.28, 0.35)
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)

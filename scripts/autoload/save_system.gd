@@ -10,6 +10,7 @@ func save_game() -> void:
 		"rum": GameState.rum,
 		"torpedoes": GameState.torpedoes,
 		"nuke_missiles": GameState.nuke_missiles,
+		"depth_charges": GameState.depth_charges,
 		"has_parrot": GameState.has_parrot,
 		"upgrades": GameState.upgrades,
 	}
@@ -36,6 +37,7 @@ func load_game() -> bool:
 	GameState.rum = int(data.get("rum", 0))
 	GameState.torpedoes = int(data.get("torpedoes", Constants.STARTING_TORPEDOES))
 	GameState.nuke_missiles = int(data.get("nuke_missiles", 0))
+	GameState.depth_charges = int(data.get("depth_charges", 0))
 	GameState.has_parrot = bool(data.get("has_parrot", false))
 	GameState.upgrades = data.get("upgrades", GameState.upgrades)
 	return true

@@ -1,0 +1,28 @@
+extends Area2D
+
+@export var sink_speed: float = 80.0
+@export var fuse_time: float = 2.0
+@export var damage: int = 150
+var timer: float = 0.0
+var exploded: bool = false
+
+func _ready() -> void:
+	add_to_group("depth_charges")
+
+func _physics_process(delta: float) -> void:
+	if exploded:
+		return
+	timer += delta
+	global_position.y += sink_speed * delta
+	if timer >= fuse_time:
+		_explode()
+
+func _explode() -> void:
+	exploded = true
+	for body in get_overlapping_areas():
+		if body.is_in_group("monsters") and body.has_method("take_damage"):
+			body.take_damage(damage)
+	for body in get_overlapping_bodies():
+		if body.is_in_group("monsters") and body.has_method("take_damage"):
+			body.take_damage(damage)
+	queue_free()

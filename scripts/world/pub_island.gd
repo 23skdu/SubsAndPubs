@@ -28,8 +28,8 @@ func _build_ui() -> void:
 	info.add_theme_font_override("font", font)
 	info.add_theme_font_size_override("font_size", 18)
 	add_child(info)
-	info.text = "Gold: %d  Rum: %d  Torpedoes: %d  Nukes: %d" % [
-		GameState.gold, GameState.rum, GameState.torpedoes, GameState.nuke_missiles
+	info.text = "Gold: %d  Rum: %d  Torpedoes: %d  Nukes: %d  DepthCharges: %d" % [
+		GameState.gold, GameState.rum, GameState.torpedoes, GameState.nuke_missiles, GameState.depth_charges
 	]
 
 	status = Label.new()
@@ -71,6 +71,17 @@ func _build_ui() -> void:
 			GameState.nuke_missiles += r["missiles"]
 			_refresh(info)
 			status.text = "Bought nuke."
+		else:
+			status.text = "Not enough gold."
+	)
+
+	_add_btn(btns, "Buy Depth Charge (150g)", func():
+		var r: Dictionary = PubShop.buy_depth_charge(GameState.gold, 150)
+		if r["success"]:
+			GameState.gold = r["gold"]
+			GameState.depth_charges += r["charges"]
+			_refresh(info)
+			status.text = "Bought depth charge."
 		else:
 			status.text = "Not enough gold."
 	)
@@ -134,8 +145,8 @@ func _add_btn(parent: Node, text: String, cb: Callable) -> void:
 	parent.add_child(b)
 
 func _refresh(info: Label) -> void:
-	info.text = "Gold: %d  Rum: %d  Torpedoes: %d  Nukes: %d" % [
-		GameState.gold, GameState.rum, GameState.torpedoes, GameState.nuke_missiles
+	info.text = "Gold: %d  Rum: %d  Torpedoes: %d  Nukes: %d  DepthCharges: %d" % [
+		GameState.gold, GameState.rum, GameState.torpedoes, GameState.nuke_missiles, GameState.depth_charges
 	]
 	# keep reference
-	_ = info
+	pass

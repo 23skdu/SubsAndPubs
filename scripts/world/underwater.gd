@@ -4,6 +4,7 @@ const SubmarineScene: PackedScene = preload("res://scenes/actors/submarine.tscn"
 const MonsterScene: PackedScene = preload("res://scenes/actors/monster.tscn")
 const TreasureScene: PackedScene = preload("res://scenes/actors/treasure_chest.tscn")
 const TorpedoScene: PackedScene = preload("res://scenes/actors/torpedo.tscn")
+const DepthChargeScene: PackedScene = preload("res://scenes/actors/depth_charge.tscn")
 const FONT_PATH: String = "res://assets/fonts/AtomicAge-Regular.ttf"
 
 var font: FontFile = null
@@ -13,15 +14,51 @@ var depth: int = 40
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
+	_build_3d_backdrop()
 	_build_background()
 	_build_boundaries()
 	_build_submarine()
 	_build_hud()
 	_spawn_encounter()
 
+func _build_3d_backdrop() -> void:
+	var container := SubViewportContainer.new()
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.stretch = true
+	add_child(container)
+	move_child(container, 0)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	container.add_child(viewport)
+
+	var world := Node3D.new()
+	viewport.add_child(world)
+
+	var cam := Camera3D.new()
+	cam.position = Vector3(0, 6, 10)
+	cam.look_at_from_position(cam.position, Vector3(0, 0, 0))
+	world.add_child(cam)
+
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(30, 30)
+	plane.subdivide_width = 48
+	plane.subdivide_depth = 48
+	water.mesh = plane
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/water.gdshader") as Shader
+	water.material_override = mat
+	world.add_child(water)
+
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-40, 20, 0)
+	world.add_child(light)
+
 func _build_background() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.0, 0.08, 0.18)
+	bg.color = Color(0.0, 0.08, 0.18, 0.45)
 	bg.size = Vector2(4000, 2000)
 	bg.position = Vector2(-2000, -1000)
 	add_child(bg)
@@ -61,8 +98,8 @@ func _build_hud() -> void:
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
 		return
-	hud_label.text = "HULL %d  FUEL %d  O2 %d  DEPTH %dm" % [
-		submarine.hull_hp, submarine.fuel, submarine.oxygen, depth
+	hud_label.text = "HULL %d  FUEL %d  O2 %d  DEPTH %dm  TORP %d  DC %d" % [
+		submarine.hull_hp, submarine.fuel, submarine.oxygen, depth, GameState.torpedoes, GameState.depth_charges
 	]
 
 func _spawn_encounter() -> void:
@@ -94,5 +131,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var dir: Vector2 = (get_global_mouse_position() - submarine.global_position).normalized()
 		torpedo.direction = dir
 		add_child(torpedo)
+	if event is InputEventKey and event.pressed and event.keycode == KEY_D:
+		if GameState.depth_charges > 0 and submarine != null:
+			GameState.depth_charges -= 1
+			var dc: Node = DepthChargeScene.instantiate()
+			dc.global_position = submarine.global_position
+			add_child(dc)
+			_update_hud()
+		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		SceneDirector.request_transition(&"main_menu")

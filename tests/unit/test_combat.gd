@@ -16,6 +16,7 @@ func test_salvo_count() -> void:
 func test_nuke_damage() -> void:
 	assert_eq(CombatScript.nuke_damage(), 9999)
 
-func test_is_defeated() -> void:
+func test_depth_charge_damage() -> void:
+	assert_eq(CombatScript.depth_charge_damage(), 150)
 	assert_true(CombatScript.is_defeated(0))
 	assert_false(CombatScript.is_defeated(5))

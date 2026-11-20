@@ -24,7 +24,10 @@ func test_buy_parrot() -> void:
 	var r: Dictionary = PubShopScript.buy_parrot(300, 200)
 	assert_true(r["parrot"])
 
-func test_buy_upgrade() -> void:
+func test_buy_depth_charge() -> void:
+	var r: Dictionary = PubShopScript.buy_depth_charge(200, 150)
+	assert_true(r["success"])
+	assert_eq(r["charges"], 1)
 	var u: Dictionary = {"engine_speed": 0}
 	var r: Dictionary = PubShopScript.buy_upgrade(200, u, "engine_speed", 100)
 	assert_true(r["success"])

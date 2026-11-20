@@ -3,6 +3,7 @@ extends RefCounted
 
 const TORPEDO_PRICE: int = 10
 const NUKE_PRICE: int = 500
+const DEPTH_CHARGE_PRICE: int = 150
 const PARROT_PRICE: int = 200
 
 static func trade_rum_to_gold(rum_amount: int, rate: int = 5) -> int:
@@ -18,6 +19,11 @@ static func buy_nuke(gold: int, price: int = NUKE_PRICE) -> Dictionary:
 	if gold < price:
 		return {"success": false, "gold": gold, "missiles": 0}
 	return {"success": true, "gold": gold - price, "missiles": 1}
+
+static func buy_depth_charge(gold: int, price: int = DEPTH_CHARGE_PRICE) -> Dictionary:
+	if gold < price:
+		return {"success": false, "gold": gold, "charges": 0}
+	return {"success": true, "gold": gold - price, "charges": 1}
 
 static func buy_parrot(gold: int, price: int = PARROT_PRICE) -> Dictionary:
 	if gold < price:
