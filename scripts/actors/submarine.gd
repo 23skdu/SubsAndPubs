@@ -14,7 +14,7 @@ signal oxygen_changed(oxygen: int)
 var fuel: int = 100
 var oxygen: int = 100
 var hull_hp: int = 100
-var engine_level: int = 0
+@onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 func _ready() -> void:
 	fuel = max_fuel
@@ -29,6 +29,13 @@ func _physics_process(delta: float) -> void:
 	# buoyancy drift upward
 	velocity.y -= buoyancy * delta * 0.1
 	move_and_slide()
+	if anim:
+		if velocity.length() > 10:
+			if anim.animation != &"move":
+				anim.play(&"move")
+		else:
+			if anim.animation != &"idle":
+				anim.play(&"idle")
 	_consume(delta)
 
 func _consume(delta: float) -> void:
