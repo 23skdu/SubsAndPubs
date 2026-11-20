@@ -35,7 +35,7 @@
 ## Phase 6 — Sprite Art & Animation (10 steps)
 - [x] Generate base sprite set for submarine, monsters, treasure, islands, torpedoes
 - [x] Create sprite sheets with idle/move/attack/death animation frames
-- [ ] Replace ColorRect placeholders with AnimatedSprite2D nodes
+- [x] Replace ColorRect placeholders with AnimatedSprite2D nodes
 - [ ] Add parallax water, light shafts, bubbles, and debris VFX
 - [ ] Implement boss animation states (Kraken tentacles, diver suit)
 - [ ] Add UI icons for gold, rum, ammo, upgrades, parrot
