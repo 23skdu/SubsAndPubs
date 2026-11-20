@@ -36,13 +36,13 @@
 - [x] Generate base sprite set for submarine, monsters, treasure, islands, torpedoes
 - [x] Create sprite sheets with idle/move/attack/death animation frames
 - [x] Replace ColorRect placeholders with AnimatedSprite2D nodes
-- [ ] Add parallax water, light shafts, bubbles, and debris VFX
-- [ ] Implement boss animation states (Kraken tentacles, diver suit)
-- [ ] Add UI icons for gold, rum, ammo, upgrades, parrot
-- [ ] Integrate sprite animations with gameplay events (damage, loot, victory)
-- [ ] Add particle effects for explosions, splashes, and smoke
-- [ ] Optimize sprite atlases and import settings for web export
-- [ ] Produce trailer/store promotional image and final media assets
+- [x] Add parallax water, light shafts, bubbles, and debris VFX
+- [x] Implement boss animation states (Kraken tentacles, diver suit)
+- [x] Add UI icons for gold, rum, ammo, upgrades, parrot
+- [x] Integrate sprite animations with gameplay events (damage, loot, victory)
+- [x] Add particle effects for explosions, splashes, and smoke
+- [x] Optimize sprite atlases and import settings for web export
+- [x] Produce trailer/store promotional image and final media assets
 
 ## Phase 5 — Release
 - [x] Playtest & bug bash
