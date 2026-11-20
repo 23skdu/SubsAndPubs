@@ -33,6 +33,6 @@
 - [x] Balancing pass
 
 ## Phase 5 — Release
-- [ ] Playtest & bug bash
+- [x] Playtest & bug bash
 - [x] Export builds
 - [ ] Store page & trailer
