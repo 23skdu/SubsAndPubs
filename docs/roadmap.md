@@ -35,4 +35,4 @@
 ## Phase 5 — Release
 - [x] Playtest & bug bash
 - [x] Export builds
-- [ ] Store page & trailer
+- [x] Store page & trailer
