@@ -86,4 +86,4 @@ func _on_confirm() -> void:
 		return
 	GameState.pirate_name = pn
 	GameState.vessel_name = vn
-	SceneDirector.request_transition(&"ocean")
+	SceneDirector.request_transition(&"underwater")

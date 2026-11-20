@@ -6,13 +6,15 @@ const ROUTES: Dictionary = {
 	&"main_menu": "res://scenes/ui/main_menu.tscn",
 	&"name_entry": "res://scenes/ui/name_entry.tscn",
 	&"ocean": "res://scenes/world/ocean.tscn",
+	&"underwater": "res://scenes/world/underwater.tscn",
 }
 
 const ADJACENT: Dictionary = {
 	&"boot": [&"main_menu"],
 	&"main_menu": [&"name_entry"],
-	&"name_entry": [&"ocean", &"main_menu"],
+	&"name_entry": [&"underwater", &"main_menu"],
 	&"ocean": [&"main_menu"],
+	&"underwater": [&"main_menu"],
 }
 
 static func has_route(key: StringName) -> bool:
