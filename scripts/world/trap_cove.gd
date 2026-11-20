@@ -63,6 +63,7 @@ func _resolve_fight() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		GameState.gold += PirateCove.reward_gold(40, rng)
+		SaveSystem.save_game()
 		status.text = "Victory! Loot taken."
 		return
 	_update_status()

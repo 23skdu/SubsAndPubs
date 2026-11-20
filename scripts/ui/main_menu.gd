@@ -147,6 +147,15 @@ func _build_menu() -> void:
 	play_btn.pressed.connect(_on_play)
 	panel.add_child(play_btn)
 
+	var continue_btn := Button.new()
+	continue_btn.text = "CONTINUE"
+	continue_btn.custom_minimum_size = Vector2(300, 48)
+	continue_btn.add_theme_font_override("font", font)
+	continue_btn.add_theme_font_size_override("font_size", 22)
+	continue_btn.pressed.connect(_on_continue)
+	continue_btn.visible = SaveSystem.has_save()
+	panel.add_child(continue_btn)
+
 	var controls_btn := Button.new()
 	controls_btn.text = "CONTROLS"
 	controls_btn.custom_minimum_size = Vector2(300, 48)
@@ -211,6 +220,10 @@ func _build_menu() -> void:
 func _on_play() -> void:
 	GameState.reset()
 	SceneDirector.request_transition(&"name_entry")
+
+func _on_continue() -> void:
+	if SaveSystem.load_game():
+		SceneDirector.request_transition(&"underwater")
 
 func _on_controls() -> void:
 	if info_panel and info_title and info_body:

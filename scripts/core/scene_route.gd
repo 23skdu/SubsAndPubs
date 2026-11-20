@@ -13,7 +13,7 @@ const ROUTES: Dictionary = {
 
 const ADJACENT: Dictionary = {
 	&"boot": [&"main_menu"],
-	&"main_menu": [&"name_entry"],
+	&"main_menu": [&"name_entry", &"underwater"],
 	&"name_entry": [&"underwater", &"main_menu"],
 	&"ocean": [&"main_menu"],
 	&"underwater": [&"main_menu", &"pub_island", &"trap_cove"],

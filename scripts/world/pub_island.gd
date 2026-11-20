@@ -89,11 +89,38 @@ func _build_ui() -> void:
 			status.text = "Not enough gold."
 	)
 
+	_add_btn(btns, "Upgrade Engine (gold)", func():
+		var lvl: int = int(GameState.upgrades.get("engine_speed", 0))
+		var cost: int = Economy.upgrade_cost("engine_speed", lvl)
+		if GameState.gold < cost:
+			status.text = "Need %d gold." % cost
+			return
+		GameState.gold -= cost
+		GameState.upgrades = Upgrades.apply_upgrade(GameState.upgrades, "engine_speed")
+		SaveSystem.save_game()
+		_refresh(info)
+		status.text = "Engine upgraded."
+	)
+
+	_add_btn(btns, "Upgrade Multi-Torpedo (gold)", func():
+		var lvl: int = int(GameState.upgrades.get("multi_torpedo", 0))
+		var cost: int = Economy.upgrade_cost("multi_torpedo", lvl)
+		if GameState.gold < cost:
+			status.text = "Need %d gold." % cost
+			return
+		GameState.gold -= cost
+		GameState.upgrades = Upgrades.apply_upgrade(GameState.upgrades, "multi_torpedo")
+		SaveSystem.save_game()
+		_refresh(info)
+		status.text = "Multi-torpedo upgraded."
+	)
+
 	_add_btn(btns, "Repair Hull (scrap)", func():
 		status.text = "Repair at sea with scrap."
 	)
 
 	_add_btn(btns, "Leave Island", func():
+		SaveSystem.save_game()
 		SceneDirector.request_transition(&"underwater")
 	)
 
