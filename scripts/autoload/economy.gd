@@ -9,7 +9,7 @@ func rum_to_gold(rum_amount: int, rate: int = DEFAULT_RUM_VALUE) -> int:
 func gold_to_rum(gold_amount: int, rate: int = DEFAULT_RUM_VALUE) -> int:
 	if rate <= 0:
 		return 0
-	return gold_amount / rate
+	return int(float(gold_amount) / float(rate))
 
 func upgrade_cost(upgrade_key: String, current_level: int) -> int:
 	var base: int = 50

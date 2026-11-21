@@ -7,13 +7,13 @@ var edges: Dictionary = {}
 func add_node(id: StringName, data: Dictionary = {}) -> void:
 	nodes[id] = data
 
-func add_edge(a: StringName, b: StringName, cost: int = 1) -> void:
+func add_edge(a: StringName, b: StringName, edge_cost: int = 1) -> void:
 	if not edges.has(a):
 		edges[a] = {}
-	edges[a][b] = cost
+	edges[a][b] = edge_cost
 	if not edges.has(b):
 		edges[b] = {}
-	edges[b][a] = cost
+	edges[b][a] = edge_cost
 
 func neighbors(id: StringName) -> Array[StringName]:
 	var result: Array[StringName] = []

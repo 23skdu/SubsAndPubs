@@ -65,6 +65,10 @@ func _build_ui() -> void:
 	)
 
 	_add_btn(btns, "Buy Nuke Missile (500g)", func():
+		var cap_lvl: int = max(1, int(GameState.upgrades.get("nuke_capacity", 0)) + 1)
+		if GameState.nuke_missiles >= Upgrades.nuke_capacity(cap_lvl):
+			status.text = "At nuke capacity (%d)." % Upgrades.nuke_capacity(cap_lvl)
+			return
 		var r: Dictionary = PubShop.buy_nuke(GameState.gold, 500)
 		if r["success"]:
 			GameState.gold = r["gold"]
@@ -158,9 +162,12 @@ func _build_ui() -> void:
 		status.text = "Hull repaired."
 	)
 
-	for key in ["hull_armor", "sonar_range", "cargo_space", "parrot_tier"]:
+	for key in ["nuke_capacity", "hull_armor", "sonar_range", "cargo_space", "parrot_tier"]:
 		_add_btn(btns, "Upgrade %s (gold)" % key, func():
 			var lvl: int = int(GameState.upgrades.get(key, 0))
+			if not Upgrades.can_upgrade(key, lvl):
+				status.text = "%s is at max level." % key
+				return
 			var cost: int = Economy.upgrade_cost(key, lvl)
 			if GameState.gold < cost:
 				status.text = "Need %d gold." % cost

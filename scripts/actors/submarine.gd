@@ -3,6 +3,9 @@ extends CharacterBody2D
 signal hull_changed(hp: int)
 signal fuel_changed(fuel: int)
 signal oxygen_changed(oxygen: int)
+signal sonar_pinged(origin: Vector2, scan_radius: float)
+
+const SONAR_SFX_PATH: String = "res://assets/audio/sfx_sonar.wav"
 
 @export var max_speed: float = 200.0
 @export var thrust: float = 400.0
@@ -10,11 +13,17 @@ signal oxygen_changed(oxygen: int)
 @export var max_fuel: int = 100
 @export var max_oxygen: int = 100
 @export var max_hull: int = 100
+@export var sonar_cooldown: float = 1.5
 
 var fuel: int = 100
 var oxygen: int = 100
 var hull_hp: int = 100
 var engine_level: int = 0
+var sonar_timer: float = 0.0
+var sonar_wave_radius: float = 0.0
+var sonar_wave_max: float = 0.0
+var sonar_wave_active: bool = false
+var touch_move_vec: Vector2 = Vector2.ZERO
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 func _ready() -> void:
@@ -26,13 +35,22 @@ func _ready() -> void:
 	oxygen = GameState.oxygen if GameState.oxygen > 0 else max_oxygen
 	if GameState.max_hull > 0:
 		max_hull = GameState.max_hull
+	hull_hp = GameState.hull_hp if GameState.hull_hp > 0 else max_hull
 	engine_level = int(GameState.upgrades.get("engine_speed", 0))
 	max_speed = 200.0 + (engine_level * 40.0)
 
 func _physics_process(delta: float) -> void:
+	sonar_timer = maxf(0.0, sonar_timer - delta)
+	if sonar_wave_active:
+		sonar_wave_radius += (sonar_wave_max * 1.4) * delta
+		if sonar_wave_radius >= sonar_wave_max:
+			sonar_wave_active = false
+		queue_redraw()
 	var input_vec := Vector2.ZERO
 	input_vec.x = Input.get_axis("ui_left", "ui_right")
 	input_vec.y = Input.get_axis("ui_up", "ui_down")
+	if input_vec.is_zero_approx() and not touch_move_vec.is_zero_approx():
+		input_vec = touch_move_vec
 	velocity = velocity.move_toward(input_vec * max_speed, thrust * delta)
 	# buoyancy drift upward
 	velocity.y -= buoyancy * delta * 0.1
@@ -45,6 +63,35 @@ func _physics_process(delta: float) -> void:
 			if anim.animation != &"idle":
 				anim.play(&"idle")
 	_consume(delta)
+
+func _draw() -> void:
+	if not sonar_wave_active or sonar_wave_max <= 0.0:
+		return
+	var progress: float = clampf(sonar_wave_radius / sonar_wave_max, 0.0, 1.0)
+	var alpha: float = (1.0 - progress) * 0.75
+	draw_arc(Vector2.ZERO, sonar_wave_radius, 0.0, TAU, 64, Color(0.2, 0.95, 0.75, alpha), 3.0)
+	if sonar_wave_radius > 24.0:
+		draw_arc(Vector2.ZERO, sonar_wave_radius * 0.65, 0.0, TAU, 48, Color(0.2, 0.85, 1.0, alpha * 0.5), 1.5)
+
+func get_sonar_range() -> float:
+	var sonar_lvl: int = int(GameState.upgrades.get("sonar_range", 0))
+	return float(Sonar.scan_range(GameState.sonar_range, sonar_lvl)) * 3.5
+
+func can_ping_sonar() -> bool:
+	return sonar_timer <= 0.0
+
+func ping_sonar() -> float:
+	if not can_ping_sonar():
+		return 0.0
+	sonar_timer = sonar_cooldown
+	var radius: float = get_sonar_range()
+	sonar_wave_radius = 8.0
+	sonar_wave_max = radius
+	sonar_wave_active = true
+	AudioManager.play_sfx(SONAR_SFX_PATH)
+	sonar_pinged.emit(global_position, radius)
+	queue_redraw()
+	return radius
 
 func _consume(delta: float) -> void:
 	if fuel > 0:

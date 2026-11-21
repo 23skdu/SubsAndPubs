@@ -15,18 +15,23 @@ islands — pirate coves where you must fight.
 ## Features
 
 - Pick your Pirate Name and Vessel Name
-- Navigate underwater scenes full of sharks, squids, and skeleton pirates
-- Find treasure chests guarded by Krakens and deep-sea diver pirates
-- Trade rum for gold at pub islands
-- Buy torpedoes, nuke missiles, and a navigation parrot
-- Upgrade your submarine: engines, multi-torpedo, nuke capacity, hull, sonar, cargo
-- Fight rival pirates in trap cove islands
-- Save/load your progress
+- Navigate 2.5D/3D shader-backed underwater scenes full of sharks, squids, and skeleton pirates
+- Active submarine sonar ping (`Tab` / `Q`) with expanding sonar pulse ring, custom sonar audio, and real-time contact & island detection
+- Find animated treasure chests guarded by multi-phase Krakens and deep-sea diver pirates
+- Trade rum for gold at pub islands and manage your submarine's physical cargo capacity
+- Buy torpedoes, depth charges, nuke missiles, and an upgradeable navigation parrot
+- Upgrade your submarine: engines, multi-torpedo salvo, nuke capacity, hull armor, sonar range, cargo space, and parrot tier
+- Fight multi-wave rival pirate ambushes in real-time trap cove islands
+- Multi-slot save/load system (`SLOT 1..3`), high-contrast accessibility mode, and on-screen mobile/touch controls
+
+## Promotional Media
+
+![Promotional Banner](../assets/store/promo.png)
 
 ## Play
 
 Web build: https://23skdu.github.io/NookNooks_SubsAndPubs/
 
-## Trailer
+## Trailer & Gameplay Preview
 
-(Trailer video to be added.)
+Interactive 3D water shader title screen + real-time underwater sonar & torpedo combat preview available directly in the live web build at https://23skdu.github.io/NookNooks_SubsAndPubs/

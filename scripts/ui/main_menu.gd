@@ -144,7 +144,8 @@ func _build_backdrop() -> void:
 		var coin := ColorRect.new()
 		coin.color = Color(0.95, 0.82, 0.25)
 		coin.size = Vector2(12, 12)
-		coin.position = Vector2(700 + (i % 4)*16, 492 + (i / 4)*14)
+		var row: int = int(float(i) / 4.0)
+		coin.position = Vector2(700 + (i % 4) * 16, 492 + row * 14)
 		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(coin)
 
@@ -178,20 +179,60 @@ func _build_menu() -> void:
 
 	var play_btn := Button.new()
 	play_btn.text = "PLAY"
+	play_btn.accessibility_name = "Play new game"
 	play_btn.custom_minimum_size = Vector2(300, 56)
 	play_btn.add_theme_font_override("font", font)
 	play_btn.add_theme_font_size_override("font_size", 28)
 	play_btn.pressed.connect(_on_play)
 	panel.add_child(play_btn)
 
+	var slot_btn := Button.new()
+	slot_btn.text = "SLOT %d" % (SaveSystem.active_slot + 1)
+	slot_btn.accessibility_name = "Select save slot"
+	slot_btn.custom_minimum_size = Vector2(300, 44)
+	slot_btn.add_theme_font_override("font", font)
+	slot_btn.add_theme_font_size_override("font_size", 20)
+	panel.add_child(slot_btn)
+
 	var continue_btn := Button.new()
 	continue_btn.text = "CONTINUE"
+	continue_btn.accessibility_name = "Continue saved game"
 	continue_btn.custom_minimum_size = Vector2(300, 48)
 	continue_btn.add_theme_font_override("font", font)
 	continue_btn.add_theme_font_size_override("font_size", 22)
 	continue_btn.pressed.connect(_on_continue)
-	continue_btn.visible = SaveSystem.has_save()
+	continue_btn.visible = SaveSystem.has_save(SaveSystem.active_slot)
 	panel.add_child(continue_btn)
+
+	slot_btn.pressed.connect(func():
+		SaveSystem.active_slot = (SaveSystem.active_slot + 1) % 3
+		slot_btn.text = "SLOT %d" % (SaveSystem.active_slot + 1)
+		continue_btn.visible = SaveSystem.has_save(SaveSystem.active_slot)
+	)
+
+	var a11y_btn := Button.new()
+	a11y_btn.text = "HIGH CONTRAST: " + ("ON" if GameState.high_contrast else "OFF")
+	a11y_btn.accessibility_name = "Toggle high contrast accessibility mode"
+	a11y_btn.custom_minimum_size = Vector2(300, 44)
+	a11y_btn.add_theme_font_override("font", font)
+	a11y_btn.add_theme_font_size_override("font_size", 18)
+	a11y_btn.pressed.connect(func():
+		GameState.high_contrast = not GameState.high_contrast
+		a11y_btn.text = "HIGH CONTRAST: " + ("ON" if GameState.high_contrast else "OFF")
+	)
+	panel.add_child(a11y_btn)
+
+	var touch_btn := Button.new()
+	touch_btn.text = "TOUCH CONTROLS: " + ("ON" if GameState.touch_controls else "OFF")
+	touch_btn.accessibility_name = "Toggle mobile touch controls"
+	touch_btn.custom_minimum_size = Vector2(300, 44)
+	touch_btn.add_theme_font_override("font", font)
+	touch_btn.add_theme_font_size_override("font_size", 18)
+	touch_btn.pressed.connect(func():
+		GameState.touch_controls = not GameState.touch_controls
+		touch_btn.text = "TOUCH CONTROLS: " + ("ON" if GameState.touch_controls else "OFF")
+	)
+	panel.add_child(touch_btn)
 
 	var controls_btn := Button.new()
 	controls_btn.text = "CONTROLS"
@@ -255,6 +296,7 @@ func _build_menu() -> void:
 	play_btn.grab_focus()
 
 func _on_play() -> void:
+	play_requested.emit()
 	GameState.reset()
 	SceneDirector.request_transition(&"name_entry")
 
@@ -269,8 +311,9 @@ func _on_controls() -> void:
 			"[b]NAVIGATE[/b]  Arrow keys / WASD — steer the submarine\n"
 			+ "[b]DIVE[/b]  Shift — descend, Space — ascend\n"
 			+ "[b]FIRE[/b]  Left click / Ctrl — torpedoes\n"
+			+ "[b]DEPTH CHARGE[/b]  D — drop depth charge\n"
 			+ "[b]NUKE[/b]  N — nuke missile (if carried)\n"
-			+ "[b]SONAR[/b]  Tab — ping for islands\n"
+			+ "[b]SONAR[/b]  Tab / Q — ping sonar for islands, monsters & treasure\n"
 			+ "[b]INTERACT[/b]  E — docks, pubs, loot\n"
 			+ "[b]PAUSE[/b]  Esc"
 		)
@@ -290,4 +333,5 @@ func _on_about() -> void:
 		info_panel.visible = true
 
 func _on_exit() -> void:
+	exit_requested.emit()
 	get_tree().quit()

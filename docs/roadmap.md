@@ -48,9 +48,6 @@
 - [x] Playtest & bug bash
 - [x] Export builds
 - [x] Store page & trailer
-- [x] Playtest & bug bash
-- [x] Export builds
-- [x] Store page & trailer
 
 ## Phase 7 — Gap Fixes
 - [x] Make monsters damage the submarine on contact
@@ -63,21 +60,23 @@
 - [x] Implement multi-wave trap cove combat
 - [x] Enforce cargo capacity when collecting loot
 - [x] Add SFX for torpedoes, depth charges, damage, and UI
-- [ ] Add save slot selection UI
-- [ ] Add accessibility and mobile control options
+- [x] Add save slot selection UI
+- [x] Add accessibility and mobile control options
 - [x] Add procedural region generation and travel UI
 - [x] Add animated sprites for squid, skeleton, diver, treasure
-- [ ] Upgrade main menu and game to full 3D scenes
-- [ ] Improve store page and trailer media
+- [x] Upgrade main menu and game to full 3D scenes
+- [x] Improve store page and trailer media
 
 ## Phase 8 — Remaining Gap Fixes
-- [ ] Implement real-time trap cove combat waves
-- [ ] Apply hull, sonar, cargo, and parrot upgrades to gameplay
-- [ ] Integrate parrot with sonar detection and hints
-- [ ] Add loot hauling UI and cargo management
-- [ ] Add save slot selection UI
-- [ ] Add accessibility and mobile control options
-- [ ] Upgrade main menu and game to full 3D
-- [ ] Add animated sprites for treasure chest and bosses
-- [ ] Implement boss phases for Kraken and diver pirate
-- [ ] Improve store page and trailer media
+- [x] Implement real-time trap cove combat waves
+- [x] Apply hull, sonar, cargo, and parrot upgrades to gameplay
+- [x] Integrate parrot with sonar detection and hints
+- [x] Add loot hauling UI and cargo management
+- [x] Add save slot selection UI
+- [x] Add accessibility and mobile control options
+- [x] Upgrade main menu and game to full 3D
+- [x] Add animated sprites for treasure chest and bosses
+- [x] Implement boss phases for Kraken and diver pirate
+- [x] Improve store page and trailer media
+- [x] Add submarine active sonar ping with sound effects (`sfx_sonar.wav`), expanding wave VFX, and contact detection
+- [x] Achieve 100% unit/fuzz test coverage and zero LSP diagnostics

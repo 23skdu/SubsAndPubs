@@ -17,6 +17,8 @@ var cargo_weight: int = 0
 var cargo_capacity: int = 50
 var sonar_range: int = 100
 var has_parrot: bool = false
+var high_contrast: bool = false
+var touch_controls: bool = true
 var upgrades: Dictionary = {
 	"engine_speed": 0,
 	"multi_torpedo": 0,

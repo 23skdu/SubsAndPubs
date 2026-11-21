@@ -4,11 +4,13 @@ signal defeated()
 
 @export var monster_type: String = "shark"
 @export var hp: int = 20
+@export var max_hp: int = 20
 @export var speed: float = 60.0
 @export var damage: int = 5
 
 var target: Node2D = null
 var cooldown: float = 0.0
+var boss_phase: int = 1
 
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
@@ -18,12 +20,19 @@ func _ready() -> void:
 	match monster_type:
 		"kraken":
 			frames_path = "res://assets/sprites/kraken_frames.tres"
+			if hp == 20:
+				hp = 120
+			damage = max(damage, 15)
 		"squid":
 			frames_path = "res://assets/sprites/squid_frames.tres"
 		"skeleton_pirate":
 			frames_path = "res://assets/sprites/skeleton_frames.tres"
 		"diver_pirate":
 			frames_path = "res://assets/sprites/diver_frames.tres"
+			if hp == 20:
+				hp = 90
+			damage = max(damage, 12)
+	max_hp = max(max_hp, hp)
 	if anim and not frames_path.is_empty():
 		var frames: SpriteFrames = load(frames_path) as SpriteFrames
 		if frames:
@@ -42,6 +51,12 @@ func _physics_process(delta: float) -> void:
 
 func take_damage(amount: int) -> void:
 	hp -= amount
+	if (monster_type == "kraken" or monster_type == "diver_pirate") and boss_phase == 1 and hp > 0 and hp <= int(float(max_hp) / 2.0):
+		boss_phase = 2
+		speed *= 1.45
+		damage += 5
+		if anim:
+			anim.modulate = Color(1.0, 0.55, 0.55)
 	if hp <= 0:
 		defeated.emit()
 		queue_free()

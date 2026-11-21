@@ -2,7 +2,13 @@ extends Node
 
 const SAVE_PATH: String = "user://save_slot_0.json"
 
-func save_game() -> void:
+var active_slot: int = 0
+
+func slot_path(slot: int = active_slot) -> String:
+	return "user://save_slot_%d.json" % clampi(slot, 0, 9)
+
+func save_game(slot: int = active_slot) -> void:
+	active_slot = clampi(slot, 0, 9)
 	var data: Dictionary = {
 		"pirate_name": GameState.pirate_name,
 		"vessel_name": GameState.vessel_name,
@@ -23,15 +29,17 @@ func save_game() -> void:
 		"has_parrot": GameState.has_parrot,
 		"upgrades": GameState.upgrades,
 	}
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(slot_path(active_slot), FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
 		file.close()
 
-func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+func load_game(slot: int = active_slot) -> bool:
+	active_slot = clampi(slot, 0, 9)
+	var path: String = slot_path(active_slot)
+	if not FileAccess.file_exists(path):
 		return false
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return false
 	var text: String = file.get_as_text()
@@ -60,5 +68,5 @@ func load_game() -> bool:
 	GameState.upgrades = data.get("upgrades", GameState.upgrades)
 	return true
 
-func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+func has_save(slot: int = active_slot) -> bool:
+	return FileAccess.file_exists(slot_path(slot))

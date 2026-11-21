@@ -5,12 +5,17 @@ const MonsterScene: PackedScene = preload("res://scenes/actors/monster.tscn")
 const TreasureScene: PackedScene = preload("res://scenes/actors/treasure_chest.tscn")
 const TorpedoScene: PackedScene = preload("res://scenes/actors/torpedo.tscn")
 const DepthChargeScene: PackedScene = preload("res://scenes/actors/depth_charge.tscn")
+const ExplosionScene: PackedScene = preload("res://scenes/effects/explosion.tscn")
 const FONT_PATH: String = "res://assets/fonts/AtomicAge-Regular.ttf"
 
 var font: FontFile = null
 var submarine: CharacterBody2D = null
 var hud_label: Label = null
+var sonar_label: Label = null
 var depth: int = 40
+var candidate_islands: Array[Dictionary] = []
+var detected_islands: Array = []
+var sonar_status_text: String = "Press TAB or Q to ping sonar"
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -21,6 +26,7 @@ func _ready() -> void:
 	_build_bubbles()
 	_build_boundaries()
 	_build_submarine()
+	_generate_region_islands()
 	_build_hud()
 	_spawn_encounter()
 
@@ -133,6 +139,18 @@ func _build_submarine() -> void:
 	cam.enabled = true
 	submarine.add_child(cam)
 
+func _generate_region_islands() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	candidate_islands.clear()
+	var distances: Array[int] = [75, 115, 155]
+	var offsets: Array[Vector2] = [Vector2(260, -180), Vector2(-340, -140), Vector2(440, 120)]
+	for i in range(distances.size()):
+		var isl: Dictionary = IslandGenerator.generate(depth + i * 10, rng, GameState.has_parrot)
+		isl["distance"] = distances[i]
+		isl["position"] = offsets[i]
+		candidate_islands.append(isl)
+
 func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
@@ -142,44 +160,196 @@ func _build_hud() -> void:
 	hud_label.add_theme_font_size_override("font_size", 18)
 	hud_label.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	canvas.add_child(hud_label)
-	submarine.hull_changed.connect(func(hp): _update_hud())
-	submarine.fuel_changed.connect(func(f): _update_hud())
-	submarine.oxygen_changed.connect(func(o): _update_hud())
+
+	sonar_label = Label.new()
+	sonar_label.position = Vector2(20, 48)
+	sonar_label.add_theme_font_override("font", font)
+	sonar_label.add_theme_font_size_override("font_size", 16)
+	sonar_label.add_theme_color_override("font_color", Color(0.35, 0.95, 0.8))
+	canvas.add_child(sonar_label)
+
+	var action_bar := HBoxContainer.new()
+	action_bar.position = Vector2(20, 660)
+	action_bar.add_theme_constant_override("separation", 12)
+	canvas.add_child(action_bar)
+
+	var ping_btn := Button.new()
+	ping_btn.text = "PING SONAR (TAB)"
+	ping_btn.custom_minimum_size = Vector2(180, 38)
+	ping_btn.add_theme_font_override("font", font)
+	ping_btn.add_theme_font_size_override("font_size", 15)
+	ping_btn.pressed.connect(_trigger_sonar)
+	action_bar.add_child(ping_btn)
+
+	var pub_btn := Button.new()
+	pub_btn.text = "DOCK PUB (E)"
+	pub_btn.custom_minimum_size = Vector2(150, 38)
+	pub_btn.add_theme_font_override("font", font)
+	pub_btn.add_theme_font_size_override("font_size", 15)
+	pub_btn.pressed.connect(func(): SceneDirector.request_transition(&"pub_island"))
+	action_bar.add_child(pub_btn)
+
+	var cove_btn := Button.new()
+	cove_btn.text = "RAID COVE (R)"
+	cove_btn.custom_minimum_size = Vector2(150, 38)
+	cove_btn.add_theme_font_override("font", font)
+	cove_btn.add_theme_font_size_override("font_size", 15)
+	cove_btn.pressed.connect(func(): SceneDirector.request_transition(&"trap_cove"))
+	action_bar.add_child(cove_btn)
+
+	var jettison_btn := Button.new()
+	jettison_btn.text = "JETTISON RUM"
+	jettison_btn.accessibility_name = "Jettison rum from cargo"
+	jettison_btn.custom_minimum_size = Vector2(150, 38)
+	jettison_btn.add_theme_font_override("font", font)
+	jettison_btn.add_theme_font_size_override("font_size", 15)
+	jettison_btn.pressed.connect(func():
+		if GameState.rum > 0:
+			GameState.rum -= 1
+			GameState.cargo_weight = max(0, GameState.cargo_weight - 2)
+			_update_hud()
+	)
+	action_bar.add_child(jettison_btn)
+
+	var haul_btn := Button.new()
+	haul_btn.text = "HAUL LOOT (H)"
+	haul_btn.accessibility_name = "Haul nearby treasure chest aboard"
+	haul_btn.custom_minimum_size = Vector2(150, 38)
+	haul_btn.add_theme_font_override("font", font)
+	haul_btn.add_theme_font_size_override("font_size", 15)
+	haul_btn.pressed.connect(_haul_nearest_chest)
+	action_bar.add_child(haul_btn)
+
+	if GameState.touch_controls:
+		var touch_bar := HBoxContainer.new()
+		touch_bar.position = Vector2(20, 610)
+		touch_bar.add_theme_constant_override("separation", 8)
+		canvas.add_child(touch_bar)
+		var dirs: Array[Dictionary] = [
+			{"label": "LEFT", "vec": Vector2.LEFT},
+			{"label": "UP", "vec": Vector2.UP},
+			{"label": "DOWN", "vec": Vector2.DOWN},
+			{"label": "RIGHT", "vec": Vector2.RIGHT},
+		]
+		for d in dirs:
+			var d_btn := Button.new()
+			d_btn.text = String(d["label"])
+			d_btn.accessibility_name = "Move " + String(d["label"]).to_lower()
+			d_btn.custom_minimum_size = Vector2(76, 36)
+			d_btn.add_theme_font_override("font", font)
+			d_btn.add_theme_font_size_override("font_size", 14)
+			var v: Vector2 = d["vec"]
+			d_btn.button_down.connect(func():
+				if submarine != null:
+					submarine.set("touch_move_vec", v)
+			)
+			d_btn.button_up.connect(func():
+				if submarine != null:
+					submarine.set("touch_move_vec", Vector2.ZERO)
+			)
+			touch_bar.add_child(d_btn)
+		var fire_btn := Button.new()
+		fire_btn.text = "FIRE TORP"
+		fire_btn.accessibility_name = "Fire torpedo salvo"
+		fire_btn.custom_minimum_size = Vector2(120, 36)
+		fire_btn.add_theme_font_override("font", font)
+		fire_btn.add_theme_font_size_override("font_size", 14)
+		fire_btn.pressed.connect(func():
+			if submarine != null:
+				_fire_torpedo_salvo(submarine.global_position + Vector2.RIGHT * 200.0)
+		)
+		touch_bar.add_child(fire_btn)
+		var nuke_btn := Button.new()
+		nuke_btn.text = "NUKE (N)"
+		nuke_btn.accessibility_name = "Launch nuke missile"
+		nuke_btn.custom_minimum_size = Vector2(110, 36)
+		nuke_btn.add_theme_font_override("font", font)
+		nuke_btn.add_theme_font_size_override("font_size", 14)
+		nuke_btn.pressed.connect(_fire_nuke)
+		touch_bar.add_child(nuke_btn)
+
+	if GameState.high_contrast:
+		hud_label.add_theme_color_override("font_color", Color(1.0, 1.0, 0.2))
+		sonar_label.add_theme_color_override("font_color", Color(0.2, 1.0, 1.0))
+
+	submarine.hull_changed.connect(func(_hp): _update_hud())
+	submarine.fuel_changed.connect(func(_f): _update_hud())
+	submarine.oxygen_changed.connect(func(_o): _update_hud())
+	submarine.sonar_pinged.connect(_on_submarine_sonar_pinged)
 	_update_hud()
 
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
 		return
-	var text: String = "HULL %d  FUEL %d  O2 %d  DEPTH %dm  TORP %d  DC %d" % [
-		submarine.hull_hp, submarine.fuel, submarine.oxygen, depth, GameState.torpedoes, GameState.depth_charges
+	var text: String = "HULL %d/%d  FUEL %d  O2 %d  DEPTH %dm  GOLD %d  RUM %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d" % [
+		submarine.hull_hp, submarine.max_hull, submarine.fuel, submarine.oxygen, depth,
+		GameState.gold, GameState.rum, GameState.cargo_weight, GameState.cargo_capacity,
+		GameState.torpedoes, GameState.depth_charges, GameState.nuke_missiles
 	]
-	if GameState.has_parrot:
-		text += "  PARROT: " + Parrot.hint_for({"is_pub": false})
 	hud_label.text = text
+	if sonar_label != null:
+		sonar_label.text = "SONAR: " + sonar_status_text
+
+func _trigger_sonar() -> void:
+	if submarine != null and submarine.has_method("ping_sonar"):
+		submarine.ping_sonar()
+
+func _on_submarine_sonar_pinged(origin: Vector2, scan_radius: float) -> void:
+	var sonar_lvl: int = int(GameState.upgrades.get("sonar_range", 0))
+	var eff_range: int = Sonar.scan_range(GameState.sonar_range, sonar_lvl)
+	detected_islands = Sonar.detect_islands(candidate_islands, eff_range)
+	var target_list: Array = []
+	for child in get_children():
+		if child.is_in_group("monsters") and child is Node2D:
+			target_list.append({"kind": "monster", "type": child.get("monster_type"), "position": (child as Node2D).global_position})
+		elif child is Area2D and child.has_signal("opened") and not bool(child.get("is_open")):
+			target_list.append({"kind": "treasure", "type": "chest", "position": (child as Node2D).global_position})
+	var contacts: Array[Dictionary] = Sonar.detect_contacts(origin, target_list, scan_radius)
+	var monster_count: int = 0
+	var chest_count: int = 0
+	for c in contacts:
+		if c.get("kind") == "monster":
+			monster_count += 1
+		elif c.get("kind") == "treasure":
+			chest_count += 1
+	var summary: String = "%dm range | %d hostiles, %d chests, %d islands" % [
+		eff_range, monster_count, chest_count, detected_islands.size()
+	]
+	if not detected_islands.is_empty():
+		var first_island: Dictionary = detected_islands[0]
+		summary += " [%s" % String(first_island.get("name", "Unknown Island"))
+		if GameState.has_parrot:
+			summary += " — " + Parrot.hint_for(first_island)
+		summary += "]"
+	elif GameState.has_parrot:
+		var pubs: Array = Parrot.find_pub_islands(candidate_islands)
+		if not pubs.is_empty():
+			summary += " | Parrot senses a pub at %dm" % int(pubs[0].get("distance", 0))
+	sonar_status_text = summary
+	_update_hud()
 
 func _process(_delta: float) -> void:
-	if submarine and submarine.hull_hp <= 0:
-		SceneDirector.request_transition(&"main_menu")
+	if submarine == null:
+		return
+	depth = clampi(40 + int(submarine.global_position.y / 15.0), 10, 200)
+	if submarine.hull_hp <= 0 or Survival.is_stranded(submarine.fuel, submarine.oxygen):
+		GameState.rum = 0
+		GameState.cargo_weight = 0
+		GameState.hull_hp = GameState.max_hull
+		GameState.fuel = GameState.max_fuel
+		GameState.oxygen = GameState.max_oxygen
+		SceneDirector.request_transition(&"pub_island")
+
+func _haul_nearest_chest() -> void:
+	if submarine == null:
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var count: int = MonsterSpawn.spawn_count(depth, rng)
-	for i in range(count):
-		var m: Node = MonsterScene.instantiate()
-		m.monster_type = MonsterSpawn.pick_monster(depth, rng)
-		m.position = Vector2(rng.randf_range(-400, 400), rng.randf_range(-200, 200))
-		if m.has_method("set_target"):
-			pass
-		m.target = submarine
-		add_child(m)
-	# Treasure chest
-	var chest: Node = TreasureScene.instantiate()
-	chest.position = Vector2(300, 200)
-	chest.opened.connect(_on_chest_opened)
-	chest.body_entered.connect(func(body: Node) -> void:
-		if body == submarine and not chest.is_open:
-			chest.open(rng)
-	)
-	add_child(chest)
+	for child in get_children():
+		if child is Area2D and child.has_signal("opened") and not bool(child.get("is_open")):
+			if (child as Node2D).global_position.distance_to(submarine.global_position) <= 450.0:
+				child.open(rng)
+				return
 
 func _on_chest_opened(loot: Dictionary) -> void:
 	GameState.gold += int(loot.get("gold", 0))
@@ -191,26 +361,69 @@ func _on_chest_opened(loot: Dictionary) -> void:
 	if Cargo.can_add(GameState.cargo_weight, rum_weight + ammo_weight, GameState.cargo_capacity):
 		GameState.rum += rum
 		GameState.torpedoes += ammo
-		GameState.cargo_weight += rum_weight + ammo_weight
+		GameState.cargo_weight = Cargo.add(GameState.cargo_weight, rum_weight + ammo_weight, GameState.cargo_capacity)
+	_update_hud()
+
+func _fire_torpedo_salvo(target_pos: Vector2) -> void:
+	if submarine == null or GameState.torpedoes <= 0:
+		return
+	var multi_lvl: int = int(GameState.upgrades.get("multi_torpedo", 0))
+	var salvo: int = min(GameState.torpedoes, Combat.salvo_count(multi_lvl))
+	var base_dir: Vector2 = (target_pos - submarine.global_position).normalized()
+	if base_dir.is_zero_approx():
+		base_dir = Vector2.RIGHT
+	for i in range(salvo):
+		var spread_angle: float = deg_to_rad((i - (salvo - 1) * 0.5) * 8.0)
+		var torpedo: Node = TorpedoScene.instantiate()
+		torpedo.global_position = submarine.global_position
+		torpedo.direction = base_dir.rotated(spread_angle)
+		torpedo.damage = Combat.torpedo_damage(20, multi_lvl)
+		add_child(torpedo)
+	GameState.torpedoes -= salvo
+	AudioManager.play_sfx("res://assets/audio/sfx_torpedo.wav")
+	_update_hud()
+
+func _fire_nuke() -> void:
+	if submarine == null or GameState.nuke_missiles <= 0:
+		return
+	GameState.nuke_missiles -= 1
+	var dmg: int = Combat.nuke_damage()
+	for child in get_children():
+		if child.is_in_group("monsters") and child.has_method("take_damage"):
+			child.take_damage(dmg)
+	var ex: Node = ExplosionScene.instantiate()
+	ex.global_position = submarine.global_position
+	add_child(ex)
+	AudioManager.play_sfx("res://assets/audio/sfx_explosion.wav")
 	_update_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if submarine == null:
-			return
-		var torpedo: Node = TorpedoScene.instantiate()
-		torpedo.global_position = submarine.global_position
-		var dir: Vector2 = (get_global_mouse_position() - submarine.global_position).normalized()
-		torpedo.direction = dir
-		add_child(torpedo)
-		AudioManager.play_sfx("res://assets/audio/sfx_torpedo.wav")
-	if event is InputEventKey and event.pressed and event.keycode == KEY_D:
-		if GameState.depth_charges > 0 and submarine != null:
-			GameState.depth_charges -= 1
-			var dc: Node = DepthChargeScene.instantiate()
-			dc.global_position = submarine.global_position
-			add_child(dc)
-			_update_hud()
+		_fire_torpedo_salvo(get_global_mouse_position())
 		return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		SceneDirector.request_transition(&"main_menu")
+	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_TAB or event.keycode == KEY_Q:
+			_trigger_sonar()
+			return
+		if event.keycode == KEY_D:
+			if GameState.depth_charges > 0 and submarine != null:
+				GameState.depth_charges -= 1
+				var dc: Node = DepthChargeScene.instantiate()
+				dc.global_position = submarine.global_position
+				add_child(dc)
+				_update_hud()
+			return
+		if event.keycode == KEY_N:
+			_fire_nuke()
+			return
+		if event.keycode == KEY_H:
+			_haul_nearest_chest()
+			return
+		if event.keycode == KEY_E:
+			SceneDirector.request_transition(&"pub_island")
+			return
+		if event.keycode == KEY_R:
+			SceneDirector.request_transition(&"trap_cove")
+			return
+		if event.keycode == KEY_ESCAPE:
+			SceneDirector.request_transition(&"main_menu")
