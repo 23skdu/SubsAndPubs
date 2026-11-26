@@ -4,12 +4,18 @@ const ExplosionScene: PackedScene = preload("res://scenes/effects/explosion.tscn
 
 @export var speed: float = 400.0
 @export var damage: int = 20
+@export var lifetime: float = 4.0
 var direction: Vector2 = Vector2.RIGHT
+var age: float = 0.0
 
 func _ready() -> void:
 	add_to_group("torpedoes")
 
 func _physics_process(delta: float) -> void:
+	age += delta
+	if age >= lifetime:
+		queue_free()
+		return
 	global_position += direction * speed * delta
 
 func _on_body_entered(body: Node) -> void:

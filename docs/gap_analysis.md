@@ -16,4 +16,15 @@
 - 100% unit & fuzz test coverage across all core modules and zero GDScript LSP warnings/errors
 
 ## Remaining Gaps
-None — all roadmap and technical gaps resolved.
+Phase 9 improvement steps (see `docs/roadmap.md`):
+
+1. Interactive world-map / region travel UI.
+2. Deeper monster AI and depth scaling.
+3. Expanded economy and loot (wrecks, captured pirates, scrap repairs, cosmetics).
+4. Pub island depth (variable rates, unified upgrades, vessel rename, parrot tiers, fog-of-war).
+5. Combat depth (homing torpedoes, ramming, decoys, telegraphs, nuke AoE/cooldown, trap-cove respawn).
+6. UI/UX screens (pause, map, inventory, death screen, sonar minimap).
+7. Persistence of discovered islands, region progress, settings, last pub.
+8. Data-driven content (JSON/Resource definitions).
+9. Presentation polish (animated title island, audio ducking, audio settings).
+10. Quality pass (torpedo cleanup, leak audit, integration tests, LSP re-check).

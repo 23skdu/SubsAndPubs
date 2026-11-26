@@ -80,3 +80,42 @@
 - [x] Improve store page and trailer media
 - [x] Add submarine active sonar ping with sound effects (`sfx_sonar.wav`), expanding wave VFX, and contact detection
 - [x] Achieve 100% unit/fuzz test coverage and zero LSP diagnostics
+
+## Gap Analysis (current)
+
+Compared against `docs/design.md`, the core loop is playable end-to-end, but the
+following areas remain shallow and are targeted by Phase 9:
+
+- **Navigation** — region graph exists (`WorldMap`, `RegionGenerator`) but is not
+  surfaced as an interactive travel UI; transitions are hard-wired to fixed
+  pub/cove buttons.
+- **Monsters** — AI is generic (move-toward-target); no squid grabs/ink, skeleton
+  harpoons, passive mobs, depth-scaled stats, or boss-only treasure guards.
+- **Economy/Loot** — no wreck scavenging, captured-pirate drops, scrap-based
+  repairs, cosmetic hull parts, or varied chest loot tables.
+- **Pub islands** — rum↔gold rate is fixed; shop lacks a unified upgrades menu,
+  vessel rename, parrot-tier effects, and fog-of-war discovery feedback.
+- **Combat** — torpedoes are straight only (no homing/ramming/decoys), enemies
+  do not telegraph, nukes have no AoE radius/cooldown, and trap-cove defeat
+  sends the player to the main menu instead of respawning at the last pub.
+- **UI/UX** — no pause menu, map, inventory, death screen, or sonar minimap
+  with fog of war.
+- **Persistence** — saves omit discovered islands, region progress, settings,
+  and last-pub location.
+- **Data** — monster/loot/island definitions are hard-coded rather than data-driven.
+- **Presentation** — title screen lacks animated island details (swaying palms,
+  coins, crab, parrot), UI volume ducking, and an audio settings screen.
+- **Quality** — torpedoes are never freed on miss (accumulation), and
+  trap-cove/underwater flows lack integration tests.
+
+## Phase 9 — Improvement Steps (10)
+- [ ] 1. Implement an interactive world-map / region travel UI that consumes fuel and time and replaces the fixed pub/cove transition buttons.
+- [ ] 2. Deepen monster AI and scaling: squid grabs/ink clouds, skeleton harpoon attacks, passive mobs, depth-scaled stats, and boss-only treasure guards.
+- [ ] 3. Expand economy and loot: wreck scavenging, captured-pirate drops, scrap-based hull repairs, cosmetic hull parts, and richer varied chest loot tables.
+- [ ] 4. Flesh out pub islands: variable rum↔gold rates, a unified upgrades menu, vessel rename service, parrot-tier effects, and fog-of-war discovery feedback.
+- [ ] 5. Deepen combat: homing torpedoes, ramming, ink/noise decoys, enemy telegraphs, nuke AoE radius with cooldown, and trap-cove defeat respawn at last pub.
+- [ ] 6. Add core UI/UX screens: pause menu, map, inventory, death screen (vessel name, gold lost, restart from last pub), and a sonar minimap with fog of war.
+- [ ] 7. Extend persistence: save discovered islands, region progress, settings, and last-pub location across slots.
+- [ ] 8. Make content data-driven: move monster, loot, and island definitions into JSON/Resource files under `data/`.
+- [ ] 9. Polish presentation: animate the title-screen island (swaying palms, glinting coins, crab, parrot), duck music under UI clicks, and add an audio settings screen.
+- [ ] 10. Quality pass: free torpedoes on miss/timeout, audit and fix memory leaks and orphaned nodes, add integration tests for underwater/trap-cove flows, and re-verify LSP diagnostics.
