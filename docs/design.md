@@ -3,7 +3,7 @@
 **Engine:** Godot 4.7.2
 **Genre:** Underwater exploration / submarine pirate RPG
 **Status:** Draft (initial)
-**Repo:** NookNooks_SubsAndPubs
+**Repo:** SubsAndPubs
 
 ---
 

@@ -30,8 +30,8 @@ islands — pirate coves where you must fight.
 
 ## Play
 
-Web build: https://23skdu.github.io/NookNooks_SubsAndPubs/
+Web build: https://23skdu.github.io/SubsAndPubs/
 
 ## Trailer & Gameplay Preview
 
-Interactive 3D water shader title screen + real-time underwater sonar & torpedo combat preview available directly in the live web build at https://23skdu.github.io/NookNooks_SubsAndPubs/
+Interactive 3D water shader title screen + real-time underwater sonar & torpedo combat preview available directly in the live web build at https://23skdu.github.io/SubsAndPubs/
