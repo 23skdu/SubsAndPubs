@@ -1,0 +1,3 @@
+{
+  "chest": { "gold_min": 20, "gold_max": 80, "rum_min": 0, "rum_max": 4, "ammo_min": 0, "ammo_max": 6 }
+}

@@ -18,10 +18,7 @@ static func band_for_depth(depth: int) -> String:
 
 static func available_monsters(depth: int) -> Array[String]:
 	var band: String = band_for_depth(depth)
-	var result: Array[String] = []
-	for m: String in MONSTERS.get(band, []):
-		result.append(m)
-	return result
+	return ContentDB.monsters_for_band(band)
 
 static func boss_for_treasure(depth: int, rng: RandomNumberGenerator) -> String:
 	# Tough creatures guarding treasure chests.
