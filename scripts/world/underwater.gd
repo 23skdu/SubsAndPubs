@@ -20,6 +20,7 @@ var pause_panel: Control = null
 var death_panel: Control = null
 var is_dead: bool = false
 var minimap_box: Control = null
+var inventory_panel: Control = null
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_build_hud()
 	_build_pause_menu()
 	_build_death_panel()
+	_build_inventory_panel()
 	_spawn_encounter()
 
 func _build_3d_backdrop() -> void:
@@ -302,6 +304,32 @@ func _build_hud() -> void:
 	submarine.sonar_pinged.connect(_on_submarine_sonar_pinged)
 	_update_hud()
 
+func _build_inventory_panel() -> void:
+	inventory_panel = Control.new()
+	inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inventory_panel.visible = false
+	inventory_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.6)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inventory_panel.add_child(bg)
+	var lbl := Label.new()
+	lbl.text = "INVENTORY (I to close)"
+	lbl.position = Vector2(40, 40)
+	lbl.add_theme_font_override("font", font)
+	lbl.add_theme_font_size_override("font_size", 24)
+	inventory_panel.add_child(lbl)
+	var info_lbl := Label.new()
+	info_lbl.name = "Info"
+	info_lbl.position = Vector2(40, 90)
+	info_lbl.add_theme_font_override("font", font)
+	info_lbl.add_theme_font_size_override("font_size", 18)
+	inventory_panel.add_child(info_lbl)
+	var canvas := CanvasLayer.new()
+	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
+	canvas.add_child(inventory_panel)
+	add_child(canvas)
+
 func _build_death_panel() -> void:
 	death_panel = Control.new()
 	death_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -532,6 +560,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.keycode == KEY_M:
 			SceneDirector.request_transition(&"world_map")
+			return
+		if event.keycode == KEY_I:
+			if inventory_panel:
+				inventory_panel.visible = not inventory_panel.visible
+				if inventory_panel.visible:
+					var info_lbl: Node = inventory_panel.find_child("Info", true, false)
+					if info_lbl and info_lbl is Label:
+						(info_lbl as Label).text = "Gold: %d  Rum: %d  Cargo: %d/%d  Torp: %d  DC: %d  Nuke: %d" % [
+							GameState.gold, GameState.rum, GameState.cargo_weight, GameState.cargo_capacity,
+							GameState.torpedoes, GameState.depth_charges, GameState.nuke_missiles
+						]
 			return
 		if event.keycode == KEY_ESCAPE:
 			if pause_panel:

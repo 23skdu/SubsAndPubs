@@ -253,6 +253,16 @@ func _build_menu() -> void:
 	about_btn.pressed.connect(_on_about)
 	panel.add_child(about_btn)
 
+	var audio_btn := Button.new()
+	audio_btn.text = "AUDIO: MUSIC -/+"
+	audio_btn.custom_minimum_size = Vector2(300, 44)
+	audio_btn.add_theme_font_override("font", font)
+	audio_btn.add_theme_font_size_override("font_size", 18)
+	audio_btn.pressed.connect(func():
+		AudioManager.set_music_volume(AudioManager.music_volume + 0.1 if AudioManager.music_volume < 1.0 else 0.0)
+	)
+	panel.add_child(audio_btn)
+
 	var exit_btn := Button.new()
 	exit_btn.text = "EXIT"
 	exit_btn.custom_minimum_size = Vector2(300, 48)
