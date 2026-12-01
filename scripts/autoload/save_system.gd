@@ -29,6 +29,10 @@ func save_game(slot: int = active_slot) -> void:
 		"sonar_range": GameState.sonar_range,
 		"has_parrot": GameState.has_parrot,
 		"upgrades": GameState.upgrades,
+		"last_pub": GameState.last_pub,
+		"discovered_islands": GameState.discovered_islands,
+		"region_progress": GameState.region_progress,
+		"settings": GameState.settings,
 	}
 	var file: FileAccess = FileAccess.open(slot_path(active_slot), FileAccess.WRITE)
 	if file:
@@ -66,6 +70,16 @@ func load_game(slot: int = active_slot) -> bool:
 	GameState.sonar_range = int(data.get("sonar_range", 100))
 	GameState.has_parrot = bool(data.get("has_parrot", false))
 	GameState.upgrades = data.get("upgrades", GameState.upgrades)
+	GameState.last_pub = String(data.get("last_pub", ""))
+	var disc: Variant = data.get("discovered_islands", [])
+	if disc is Array:
+		GameState.discovered_islands.clear()
+		for item in disc:
+			GameState.discovered_islands.append(String(item))
+	GameState.region_progress = int(data.get("region_progress", 0))
+	var sett: Variant = data.get("settings", {})
+	if sett is Dictionary:
+		GameState.settings = sett.duplicate(true)
 	return true
 
 func has_save(slot: int = active_slot) -> bool:

@@ -29,6 +29,10 @@ var sonar_range: int = 100
 var has_parrot: bool = false
 var high_contrast: bool = false
 var touch_controls: bool = true
+var last_pub: String = ""
+var discovered_islands: Array[String] = []
+var region_progress: int = 0
+var settings: Dictionary = {}
 var upgrades: Dictionary = {
 	"engine_speed": 0,
 	"multi_torpedo": 0,
@@ -56,6 +60,10 @@ func reset() -> void:
 	cargo_capacity = 50
 	sonar_range = 100
 	has_parrot = false
+	last_pub = ""
+	discovered_islands = []
+	region_progress = 0
+	settings = {}
 	upgrades = {
 		"engine_speed": 0,
 		"multi_torpedo": 0,
