@@ -73,7 +73,10 @@ func _spawn_wave() -> void:
 
 func _process(delta: float) -> void:
 	if submarine == null or submarine.hull_hp <= 0:
-		SceneDirector.request_transition(&"main_menu")
+		GameState.hull_hp = GameState.max_hull
+		GameState.rum = GameState.max_rum
+		GameState.oxygen = GameState.max_oxygen
+		SceneDirector.request_transition(&"pub_island")
 		return
 	# check enemies
 	var enemies: Array = arena.get_children().filter(func(n): return n.is_in_group("monsters"))

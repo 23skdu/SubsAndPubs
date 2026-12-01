@@ -14,6 +14,12 @@ static func salvo_count(multi_level: int) -> int:
 static func nuke_damage() -> int:
 	return 9999
 
+static func nuke_radius() -> int:
+	return 200
+
+static func nuke_cooldown_seconds() -> float:
+	return 5.0
+
 static func depth_charge_damage() -> int:
 	return 150
 

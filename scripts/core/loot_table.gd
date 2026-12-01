@@ -10,14 +10,15 @@ static func roll_wreck(rng: RandomNumberGenerator) -> Dictionary:
 		"rum": 0,
 	}
 
-static func roll_chest(rng: RandomNumberGenerator, guarded: bool = true) -> Dictionary:
+static func roll_chest(rng: RandomNumberGenerator, guarded: bool = true, depth: int = 0) -> Dictionary:
 	var gold: int = rng.randi_range(20, 80)
 	if guarded:
 		gold += 20
+	gold += int(depth / 10)
 	var rum: int = rng.randi_range(0, 4)
 	var ammo: int = rng.randi_range(0, 6)
 	var upgrade: String = ""
-	if rng.randf() < 0.25:
+	if rng.randf() < 0.25 + (float(depth) / 200.0):
 		upgrade = "hull_armor"
 	return {
 		"gold": gold,

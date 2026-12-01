@@ -30,3 +30,8 @@ func test_boss_for_treasure() -> void:
 	rng.seed = 3
 	var boss: String = MonsterSpawnScript.boss_for_treasure(80, rng)
 	assert_true(boss == "kraken" or boss == "diver_pirate")
+
+func test_stats_for() -> void:
+	var s: Dictionary = MonsterSpawnScript.stats_for("shark", 50)
+	assert_gt(int(s["hp"]), 0)
+	assert_gt(float(s["speed"]), 0.0)

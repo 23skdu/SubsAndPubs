@@ -20,3 +20,9 @@ func test_depth_charge_damage() -> void:
 	assert_eq(CombatScript.depth_charge_damage(), 150)
 	assert_true(CombatScript.is_defeated(0))
 	assert_false(CombatScript.is_defeated(5))
+
+func test_nuke_radius() -> void:
+	assert_gt(CombatScript.nuke_radius(), 0)
+
+func test_nuke_cooldown_seconds() -> void:
+	assert_gt(CombatScript.nuke_cooldown_seconds(), 0.0)

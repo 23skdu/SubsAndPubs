@@ -44,3 +44,35 @@ static func pick_monster(depth: int, rng: RandomNumberGenerator) -> String:
 	if pool.is_empty():
 		return ""
 	return pool[rng.randi() % pool.size()]
+
+static func stats_for(monster_type: String, depth: int) -> Dictionary:
+	var base_hp: int = 20
+	var base_damage: int = 5
+	var base_speed: float = 60.0
+	match monster_type:
+		"shark":
+			base_hp = 20
+			base_damage = 6
+			base_speed = 90.0
+		"squid":
+			base_hp = 25
+			base_damage = 7
+			base_speed = 50.0
+		"skeleton_pirate":
+			base_hp = 30
+			base_damage = 8
+			base_speed = 40.0
+		"kraken":
+			base_hp = 120
+			base_damage = 15
+			base_speed = 30.0
+		"diver_pirate":
+			base_hp = 90
+			base_damage = 12
+			base_speed = 35.0
+	var scale: float = 1.0 + (float(depth) / 100.0)
+	return {
+		"hp": int(round(base_hp * scale)),
+		"damage": int(round(base_damage * scale)),
+		"speed": base_speed * scale,
+	}

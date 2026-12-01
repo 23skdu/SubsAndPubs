@@ -11,6 +11,11 @@ func gold_to_rum(gold_amount: int, rate: int = DEFAULT_RUM_VALUE) -> int:
 		return 0
 	return int(float(gold_amount) / float(rate))
 
+func rum_value_for_depth(depth: int) -> int:
+	# Variable exchange rate: deeper islands pay more gold per rum.
+	var rate: int = DEFAULT_RUM_VALUE + int(float(depth) / 20.0)
+	return clampi(rate, 3, 15)
+
 func upgrade_cost(upgrade_key: String, current_level: int) -> int:
 	var base: int = 50
 	match upgrade_key:

@@ -18,7 +18,7 @@ const ADJACENT: Dictionary = {
 	&"ocean": [&"main_menu"],
 	&"underwater": [&"main_menu", &"pub_island", &"trap_cove"],
 	&"pub_island": [&"underwater", &"main_menu"],
-	&"trap_cove": [&"underwater", &"main_menu"],
+	&"trap_cove": [&"underwater", &"pub_island", &"main_menu"],
 }
 
 static func has_route(key: StringName) -> bool:

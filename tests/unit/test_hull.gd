@@ -14,3 +14,6 @@ func test_repair_full() -> void:
 
 func test_apply_armor_damage() -> void:
 	assert_eq(HullScript.apply_armor_damage(100, 30, 2), 80)
+
+func test_repair_cost() -> void:
+	assert_gte(HullScript.repair_cost(50, 100), 0)
