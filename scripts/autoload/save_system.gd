@@ -14,12 +14,13 @@ func save_game(slot: int = active_slot) -> void:
 		"vessel_name": GameState.vessel_name,
 		"gold": GameState.gold,
 		"rum": GameState.rum,
+		"max_rum": GameState.max_rum,
 		"torpedoes": GameState.torpedoes,
 		"nuke_missiles": GameState.nuke_missiles,
 		"depth_charges": GameState.depth_charges,
-		"fuel": GameState.fuel,
+		"fuel": GameState.rum,
 		"oxygen": GameState.oxygen,
-		"max_fuel": GameState.max_fuel,
+		"max_fuel": GameState.max_rum,
 		"max_oxygen": GameState.max_oxygen,
 		"hull_hp": GameState.hull_hp,
 		"max_hull": GameState.max_hull,
@@ -51,13 +52,12 @@ func load_game(slot: int = active_slot) -> bool:
 	GameState.pirate_name = String(data.get("pirate_name", ""))
 	GameState.vessel_name = String(data.get("vessel_name", ""))
 	GameState.gold = int(data.get("gold", 0))
-	GameState.rum = int(data.get("rum", 0))
+	GameState.rum = int(data.get("rum", data.get("fuel", 100)))
+	GameState.max_rum = int(data.get("max_rum", data.get("max_fuel", 100)))
 	GameState.torpedoes = int(data.get("torpedoes", Constants.STARTING_TORPEDOES))
 	GameState.nuke_missiles = int(data.get("nuke_missiles", 0))
 	GameState.depth_charges = int(data.get("depth_charges", 0))
-	GameState.fuel = int(data.get("fuel", 100))
 	GameState.oxygen = int(data.get("oxygen", 100))
-	GameState.max_fuel = int(data.get("max_fuel", 100))
 	GameState.max_oxygen = int(data.get("max_oxygen", 100))
 	GameState.hull_hp = int(data.get("hull_hp", 100))
 	GameState.max_hull = int(data.get("max_hull", 100))

@@ -43,14 +43,15 @@ func _build_ui() -> void:
 	btns.position = Vector2(40, 180)
 	add_child(btns)
 
-	_add_btn(btns, "Trade 5 Rum -> Gold", func():
-		if GameState.rum >= 5:
-			GameState.gold += PubShop.trade_rum_to_gold(5, 5)
-			GameState.rum -= 5
+	_add_btn(btns, "Buy 5 Rum (25g)", func():
+		var r: Dictionary = PubShop.buy_rum(GameState.gold, 5, 5)
+		if r["success"]:
+			GameState.gold = r["gold"]
+			GameState.rum = min(GameState.max_rum, GameState.rum + int(r["rum"]))
 			_refresh(info)
-			status.text = "Traded 5 rum."
+			status.text = "Bought rum."
 		else:
-			status.text = "Not enough rum."
+			status.text = "Not enough gold."
 	)
 
 	_add_btn(btns, "Buy 5 Torpedoes (50g)", func():
@@ -130,15 +131,16 @@ func _build_ui() -> void:
 		status.text = "Multi-torpedo upgraded."
 	)
 
-	_add_btn(btns, "Refill Fuel (20g)", func():
-		if GameState.gold < 20:
-			status.text = "Need 20 gold."
-			return
-		GameState.gold -= 20
-		GameState.fuel = GameState.max_fuel
-		SaveSystem.save_game()
-		_refresh(info)
-		status.text = "Refueled."
+	_add_btn(btns, "Buy 10 Rum (50g)", func():
+		var r: Dictionary = PubShop.buy_rum(GameState.gold, 10, 5)
+		if r["success"]:
+			GameState.gold = r["gold"]
+			GameState.rum = min(GameState.max_rum, GameState.rum + int(r["rum"]))
+			SaveSystem.save_game()
+			_refresh(info)
+			status.text = "Bought rum."
+		else:
+			status.text = "Not enough gold."
 	)
 
 	_add_btn(btns, "Refill Oxygen (20g)", func():

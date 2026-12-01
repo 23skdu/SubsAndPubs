@@ -10,6 +10,8 @@ var age: float = 0.0
 
 func _ready() -> void:
 	add_to_group("torpedoes")
+	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
 
 func _physics_process(delta: float) -> void:
 	age += delta
@@ -35,5 +37,8 @@ func _on_area_entered(area: Area2D) -> void:
 func _spawn_explosion() -> void:
 	var ex: Node = ExplosionScene.instantiate()
 	ex.global_position = global_position
-	if get_tree().current_scene:
+	var parent_node: Node = get_parent()
+	if parent_node:
+		parent_node.add_child(ex)
+	elif get_tree() and get_tree().current_scene:
 		get_tree().current_scene.add_child(ex)

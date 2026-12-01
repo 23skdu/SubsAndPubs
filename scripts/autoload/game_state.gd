@@ -3,13 +3,23 @@ extends Node
 var pirate_name: String = ""
 var vessel_name: String = ""
 var gold: int = 0
-var rum: int = 0
+var rum: int = 100
+var max_rum: int = 100
 var torpedoes: int = 10
 var nuke_missiles: int = 0
 var depth_charges: int = 0
-var fuel: int = 100
+# Backwards-compatible aliases: rum powers the submarine (fuel == rum).
+var fuel: int:
+	get:
+		return rum
+	set(value):
+		rum = value
+var max_fuel: int:
+	get:
+		return max_rum
+	set(value):
+		max_rum = value
 var oxygen: int = 100
-var max_fuel: int = 100
 var max_oxygen: int = 100
 var hull_hp: int = 100
 var max_hull: int = 100
@@ -33,13 +43,12 @@ func reset() -> void:
 	pirate_name = ""
 	vessel_name = ""
 	gold = Constants.STARTING_GOLD
-	rum = 0
+	rum = 100
+	max_rum = 100
 	torpedoes = Constants.STARTING_TORPEDOES
 	nuke_missiles = 0
 	depth_charges = 0
-	fuel = 100
 	oxygen = 100
-	max_fuel = 100
 	max_oxygen = 100
 	hull_hp = 100
 	max_hull = 100

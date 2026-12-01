@@ -15,4 +15,5 @@ func _ready() -> void:
 	add_child(particles)
 	particles.emitting = true
 	await get_tree().create_timer(0.8).timeout
-	queue_free()
+	if is_instance_valid(self):
+		queue_free()

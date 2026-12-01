@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal hull_changed(hp: int)
 signal fuel_changed(fuel: int)
+signal rum_changed(rum: int)
 signal oxygen_changed(oxygen: int)
 signal sonar_pinged(origin: Vector2, scan_radius: float)
 
@@ -10,12 +11,22 @@ const SONAR_SFX_PATH: String = "res://assets/audio/sfx_sonar.wav"
 @export var max_speed: float = 200.0
 @export var thrust: float = 400.0
 @export var buoyancy: float = 120.0
-@export var max_fuel: int = 100
+@export var max_rum: int = 100
 @export var max_oxygen: int = 100
 @export var max_hull: int = 100
 @export var sonar_cooldown: float = 1.5
 
-var fuel: int = 100
+var rum: int = 100
+var max_fuel: int:
+	get:
+		return max_rum
+	set(value):
+		max_rum = value
+var fuel: int:
+	get:
+		return rum
+	set(value):
+		rum = value
 var oxygen: int = 100
 var hull_hp: int = 100
 var engine_level: int = 0
@@ -27,11 +38,11 @@ var touch_move_vec: Vector2 = Vector2.ZERO
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 func _ready() -> void:
-	if GameState.max_fuel > 0:
-		max_fuel = GameState.max_fuel
+	if GameState.max_rum > 0:
+		max_rum = GameState.max_rum
 	if GameState.max_oxygen > 0:
 		max_oxygen = GameState.max_oxygen
-	fuel = GameState.fuel if GameState.fuel > 0 else max_fuel
+	rum = GameState.rum if GameState.rum > 0 else max_rum
 	oxygen = GameState.oxygen if GameState.oxygen > 0 else max_oxygen
 	if GameState.max_hull > 0:
 		max_hull = GameState.max_hull
@@ -94,10 +105,11 @@ func ping_sonar() -> float:
 	return radius
 
 func _consume(delta: float) -> void:
-	if fuel > 0:
-		fuel = Survival.consume_fuel(fuel, int(ceil(delta * 5)))
-		GameState.fuel = fuel
-		fuel_changed.emit(fuel)
+	if rum > 0:
+		rum = Survival.consume_fuel(rum, int(ceil(delta * 5)))
+		GameState.rum = rum
+		fuel_changed.emit(rum)
+		rum_changed.emit(rum)
 	if oxygen > 0:
 		oxygen = Survival.consume_oxygen(oxygen, int(ceil(delta * 2)))
 		GameState.oxygen = oxygen
@@ -115,12 +127,17 @@ func take_damage(amount: int) -> void:
 	if sprite:
 		sprite.modulate = Color(1, 0.3, 0.3)
 		await get_tree().create_timer(0.15).timeout
-		if is_instance_valid(sprite):
+		if is_instance_valid(self) and is_instance_valid(sprite):
 			sprite.modulate = Color(1, 1, 1)
 
 func refuel(amount: int) -> void:
-	fuel = Survival.refill(fuel, amount, max_fuel)
-	fuel_changed.emit(fuel)
+	rum = Survival.refill(rum, amount, max_rum)
+	GameState.rum = rum
+	fuel_changed.emit(rum)
+	rum_changed.emit(rum)
+
+func refill_rum(amount: int) -> void:
+	refuel(amount)
 
 func refill_oxygen(amount: int) -> void:
 	oxygen = Survival.refill(oxygen, amount, max_oxygen)

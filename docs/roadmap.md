@@ -119,3 +119,27 @@ following areas remain shallow and are targeted by Phase 9:
 - [ ] 8. Make content data-driven: move monster, loot, and island definitions into JSON/Resource files under `data/`.
 - [ ] 9. Polish presentation: animate the title-screen island (swaying palms, glinting coins, crab, parrot), duck music under UI clicks, and add an audio settings screen.
 - [ ] 10. Quality pass: free torpedoes on miss/timeout, audit and fix memory leaks and orphaned nodes, add integration tests for underwater/trap-cove flows, and re-verify LSP diagnostics.
+
+## Deep Gap Analysis Findings
+
+### Resolved in this pass
+- [x] Economy inversion: gold now buys rum; rum powers the submarine (fuel alias retained for compatibility).
+- [x] Torpedo hit detection was disconnected (Area2D signals never wired); torpedoes now damage monsters on contact.
+- [x] Monster death could emit `defeated` multiple times; guarded with a `_dead` flag.
+- [x] Async `await` frees (treasure chest, explosion, submarine flash) could run on freed instances; added `is_instance_valid` guards.
+- [x] Explosion VFX could be parented to the wrong/missing node; now parents to the projectile's parent.
+- [x] Torpedo/depth-charge cleanup on miss/timeout retained (lifetime + queue_free).
+- [x] Deadcode check passes (35 scripts referenced); coverage check passes (16 core modules, 100%).
+
+### Open findings to resolve
+- [ ] Trap-cove defeat transitions to the main menu instead of respawning at the last pub.
+- [ ] No pause menu, map, inventory, death screen, or sonar minimap with fog of war.
+- [ ] No interactive world-map/region travel UI consuming fuel (rum) and time.
+- [ ] Monster AI is generic move-toward-target; missing squid grabs/ink, skeleton harpoons, passive mobs, depth scaling, boss guards.
+- [ ] Economy/loot lacks wreck scavenging, captured-pirate drops, scrap repairs, cosmetics, richer chest tables.
+- [ ] Pub islands lack variable rum/gold rates, unified upgrades menu, vessel rename, parrot tiers, fog-of-war feedback.
+- [ ] Combat lacks homing torpedoes, ramming, decoys, enemy telegraphs, nuke AoE/cooldown.
+- [ ] Persistence omits discovered islands, region progress, settings, and last-pub location.
+- [ ] Content is hard-coded; move monster/loot/island definitions to JSON/Resource files.
+- [ ] Title screen lacks animated island details, UI volume ducking, and audio settings.
+- [ ] Integration tests for underwater/trap-cove flows remain shallow (no combat assertions).

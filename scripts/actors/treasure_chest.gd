@@ -17,5 +17,6 @@ func open(rng: RandomNumberGenerator) -> Dictionary:
 	opened.emit(loot)
 	# delay free to show animation
 	await get_tree().create_timer(0.3).timeout
-	queue_free()
+	if is_instance_valid(self):
+		queue_free()
 	return loot

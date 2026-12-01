@@ -119,4 +119,5 @@ func _victory() -> void:
 	SaveSystem.save_game()
 	hud.text = "Victory! Returning to sea..."
 	await get_tree().create_timer(1.5).timeout
-	SceneDirector.request_transition(&"underwater")
+	if is_instance_valid(self):
+		SceneDirector.request_transition(&"underwater")

@@ -5,6 +5,21 @@ const PubShopScript = preload("res://scripts/core/pub_shop.gd")
 func test_trade_rum_to_gold() -> void:
 	assert_eq(PubShopScript.trade_rum_to_gold(4, 5), 20)
 
+func test_buy_rum_success() -> void:
+	var r: Dictionary = PubShopScript.buy_rum(100, 5, 5)
+	assert_true(r["success"])
+	assert_eq(r["gold"], 75)
+	assert_eq(r["rum"], 5)
+
+func test_buy_rum_fail() -> void:
+	var r: Dictionary = PubShopScript.buy_rum(10, 5, 5)
+	assert_false(r["success"])
+
+func test_buy_fuel_alias() -> void:
+	var r: Dictionary = PubShopScript.buy_fuel(100, 2, 5)
+	assert_true(r["success"])
+	assert_eq(r["rum"], 2)
+
 func test_buy_torpedoes_success() -> void:
 	var r: Dictionary = PubShopScript.buy_torpedoes(100, 5, 10)
 	assert_true(r["success"])

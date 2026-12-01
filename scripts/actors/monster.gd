@@ -11,6 +11,7 @@ signal defeated()
 var target: Node2D = null
 var cooldown: float = 0.0
 var boss_phase: int = 1
+var _dead: bool = false
 
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
@@ -50,6 +51,8 @@ func _physics_process(delta: float) -> void:
 			cooldown = 1.0
 
 func take_damage(amount: int) -> void:
+	if _dead:
+		return
 	hp -= amount
 	if (monster_type == "kraken" or monster_type == "diver_pirate") and boss_phase == 1 and hp > 0 and hp <= int(float(max_hp) / 2.0):
 		boss_phase = 2
@@ -58,5 +61,6 @@ func take_damage(amount: int) -> void:
 		if anim:
 			anim.modulate = Color(1.0, 0.55, 0.55)
 	if hp <= 0:
+		_dead = true
 		defeated.emit()
 		queue_free()

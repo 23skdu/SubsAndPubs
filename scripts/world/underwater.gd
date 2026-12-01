@@ -274,6 +274,7 @@ func _build_hud() -> void:
 
 	submarine.hull_changed.connect(func(_hp): _update_hud())
 	submarine.fuel_changed.connect(func(_f): _update_hud())
+	submarine.rum_changed.connect(func(_r): _update_hud())
 	submarine.oxygen_changed.connect(func(_o): _update_hud())
 	submarine.sonar_pinged.connect(_on_submarine_sonar_pinged)
 	_update_hud()
@@ -281,9 +282,9 @@ func _build_hud() -> void:
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
 		return
-	var text: String = "HULL %d/%d  FUEL %d  O2 %d  DEPTH %dm  GOLD %d  RUM %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d" % [
-		submarine.hull_hp, submarine.max_hull, submarine.fuel, submarine.oxygen, depth,
-		GameState.gold, GameState.rum, GameState.cargo_weight, GameState.cargo_capacity,
+	var text: String = "HULL %d/%d  RUM %d  O2 %d  DEPTH %dm  GOLD %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d" % [
+		submarine.hull_hp, submarine.max_hull, submarine.rum, submarine.oxygen, depth,
+		GameState.gold, GameState.cargo_weight, GameState.cargo_capacity,
 		GameState.torpedoes, GameState.depth_charges, GameState.nuke_missiles
 	]
 	hud_label.text = text
@@ -332,11 +333,10 @@ func _process(_delta: float) -> void:
 	if submarine == null:
 		return
 	depth = clampi(40 + int(submarine.global_position.y / 15.0), 10, 200)
-	if submarine.hull_hp <= 0 or Survival.is_stranded(submarine.fuel, submarine.oxygen):
-		GameState.rum = 0
+	if submarine.hull_hp <= 0 or Survival.is_stranded(submarine.rum, submarine.oxygen):
+		GameState.rum = GameState.max_rum
 		GameState.cargo_weight = 0
 		GameState.hull_hp = GameState.max_hull
-		GameState.fuel = GameState.max_fuel
 		GameState.oxygen = GameState.max_oxygen
 		SceneDirector.request_transition(&"pub_island")
 

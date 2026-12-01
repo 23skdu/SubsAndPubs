@@ -2,12 +2,22 @@ class_name PubShop
 extends RefCounted
 
 const TORPEDO_PRICE: int = 10
+const RUM_PRICE: int = 5
 const NUKE_PRICE: int = 500
 const DEPTH_CHARGE_PRICE: int = 150
 const PARROT_PRICE: int = 200
 
 static func trade_rum_to_gold(rum_amount: int, rate: int = 5) -> int:
 	return rum_amount * rate
+
+static func buy_rum(gold: int, amount: int, price_per: int = RUM_PRICE) -> Dictionary:
+	var cost: int = amount * price_per
+	if gold < cost or amount <= 0:
+		return {"success": false, "gold": gold, "rum": 0}
+	return {"success": true, "gold": gold - cost, "rum": amount}
+
+static func buy_fuel(gold: int, amount: int, price_per: int = RUM_PRICE) -> Dictionary:
+	return buy_rum(gold, amount, price_per)
 
 static func buy_torpedoes(gold: int, count: int, price_per: int = TORPEDO_PRICE) -> Dictionary:
 	var cost: int = count * price_per

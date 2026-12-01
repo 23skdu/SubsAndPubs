@@ -29,7 +29,10 @@ func _explode() -> void:
 			body.take_damage(damage)
 	var ex: Node = ExplosionScene.instantiate()
 	ex.global_position = global_position
-	if get_tree().current_scene:
+	var parent_node: Node = get_parent()
+	if parent_node:
+		parent_node.add_child(ex)
+	elif get_tree() and get_tree().current_scene:
 		get_tree().current_scene.add_child(ex)
 	AudioManager.play_sfx("res://assets/audio/sfx_explosion.wav")
 	queue_free()
