@@ -28,7 +28,7 @@ static func generate(depth: int, rng: RandomNumberGenerator, has_parrot: bool) -
 	}
 
 static func _random_name(rng: RandomNumberGenerator, is_pub: bool) -> String:
-	var pub_names: Array[String] = ["Rum Row", "The Salty Eel", "Port Nook", "Grog Harbor"]
-	var trap_names: Array[String] = ["Dead Man's Cove", "Pirate's Den", "Ambush Isle", "Skull Reef"]
-	var pool: Array[String] = pub_names if is_pub else trap_names
+	var pool: Array[String] = ContentDB.island_names(is_pub)
+	if pool.is_empty():
+		pool = ["Unknown Island"]
 	return pool[rng.randi() % pool.size()]

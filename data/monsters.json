@@ -1,7 +1,7 @@
 {
   "bands": {
-    "shallow": ["shark", "squid"],
-    "mid": ["shark", "squid", "skeleton_pirate"],
+    "shallow": ["shark", "squid", "jellyfish"],
+    "mid": ["shark", "squid", "skeleton_pirate", "jellyfish"],
     "deep": ["shark", "squid", "skeleton_pirate", "kraken", "diver_pirate"]
   }
 }

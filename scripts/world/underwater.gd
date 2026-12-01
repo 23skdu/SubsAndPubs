@@ -16,6 +16,7 @@ var depth: int = 40
 var candidate_islands: Array[Dictionary] = []
 var detected_islands: Array = []
 var sonar_status_text: String = "Press TAB or Q to ping sonar"
+var pause_panel: Control = null
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_build_submarine()
 	_generate_region_islands()
 	_build_hud()
+	_build_pause_menu()
 	_spawn_encounter()
 
 func _build_3d_backdrop() -> void:
@@ -197,6 +199,14 @@ func _build_hud() -> void:
 	cove_btn.pressed.connect(func(): SceneDirector.request_transition(&"trap_cove"))
 	action_bar.add_child(cove_btn)
 
+	var map_btn := Button.new()
+	map_btn.text = "WORLD MAP (M)"
+	map_btn.custom_minimum_size = Vector2(160, 38)
+	map_btn.add_theme_font_override("font", font)
+	map_btn.add_theme_font_size_override("font_size", 15)
+	map_btn.pressed.connect(func(): SceneDirector.request_transition(&"world_map"))
+	action_bar.add_child(map_btn)
+
 	var jettison_btn := Button.new()
 	jettison_btn.text = "JETTISON RUM"
 	jettison_btn.accessibility_name = "Jettison rum from cargo"
@@ -278,6 +288,44 @@ func _build_hud() -> void:
 	submarine.oxygen_changed.connect(func(_o): _update_hud())
 	submarine.sonar_pinged.connect(_on_submarine_sonar_pinged)
 	_update_hud()
+
+func _build_pause_menu() -> void:
+	pause_panel = Control.new()
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_panel.visible = false
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.6)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_panel.add_child(bg)
+	var box := VBoxContainer.new()
+	box.position = Vector2(540, 280)
+	pause_panel.add_child(box)
+	var t := Label.new()
+	t.text = "PAUSED"
+	t.add_theme_font_override("font", font)
+	t.add_theme_font_size_override("font_size", 36)
+	box.add_child(t)
+	var resume := Button.new()
+	resume.text = "RESUME"
+	resume.process_mode = Node.PROCESS_MODE_ALWAYS
+	resume.pressed.connect(func():
+		pause_panel.visible = false
+		get_tree().paused = false
+	)
+	box.add_child(resume)
+	var quit := Button.new()
+	quit.text = "QUIT TO MENU"
+	quit.process_mode = Node.PROCESS_MODE_ALWAYS
+	quit.pressed.connect(func():
+		get_tree().paused = false
+		SceneDirector.request_transition(&"main_menu")
+	)
+	box.add_child(quit)
+	var canvas := CanvasLayer.new()
+	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
+	canvas.add_child(pause_panel)
+	add_child(canvas)
 
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
@@ -425,5 +473,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_R:
 			SceneDirector.request_transition(&"trap_cove")
 			return
+		if event.keycode == KEY_M:
+			SceneDirector.request_transition(&"world_map")
+			return
 		if event.keycode == KEY_ESCAPE:
-			SceneDirector.request_transition(&"main_menu")
+			if pause_panel:
+				pause_panel.visible = not pause_panel.visible
+				get_tree().paused = pause_panel.visible

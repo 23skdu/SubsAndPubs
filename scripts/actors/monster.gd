@@ -12,6 +12,7 @@ var target: Node2D = null
 var cooldown: float = 0.0
 var boss_phase: int = 1
 var _dead: bool = false
+var passive: bool = false
 
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
@@ -33,6 +34,9 @@ func _ready() -> void:
 			if hp == 20:
 				hp = 90
 			damage = max(damage, 12)
+		"jellyfish":
+			passive = true
+			speed = 30.0
 	max_hp = max(max_hp, hp)
 	if anim and not frames_path.is_empty():
 		var frames: SpriteFrames = load(frames_path) as SpriteFrames
@@ -46,9 +50,13 @@ func _physics_process(delta: float) -> void:
 		var dir: Vector2 = (target.global_position - global_position).normalized()
 		global_position += dir * speed * delta
 		if global_position.distance_to(target.global_position) < 24.0 and cooldown <= 0.0:
-			if target.has_method("take_damage"):
+			if not passive and target.has_method("take_damage"):
 				target.take_damage(damage)
 			cooldown = 1.0
+		# telegraph
+		if not passive and global_position.distance_to(target.global_position) < 40.0 and cooldown <= 0.2:
+			if anim:
+				anim.modulate = Color(1.0, 0.4, 0.4)
 
 func take_damage(amount: int) -> void:
 	if _dead:

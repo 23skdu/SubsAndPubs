@@ -20,11 +20,15 @@ static func roll_chest(rng: RandomNumberGenerator, guarded: bool = true, depth: 
 	var upgrade: String = ""
 	if rng.randf() < 0.25 + (float(depth) / 200.0):
 		upgrade = "hull_armor"
+	var cosmetic: String = ""
+	if rng.randf() < 0.15:
+		cosmetic = "hull_paint"
 	return {
 		"gold": gold,
 		"rum": rum,
 		"torpedoes": ammo,
 		"upgrade": upgrade,
+		"cosmetic": cosmetic,
 	}
 
 static func roll_defeated_pirate(rng: RandomNumberGenerator) -> Dictionary:

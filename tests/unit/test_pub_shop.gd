@@ -44,6 +44,12 @@ func test_buy_depth_charge() -> void:
 	assert_true(r["success"])
 	assert_eq(r["charges"], 1)
 
+func test_rename_vessel() -> void:
+	var r: Dictionary = PubShopScript.rename_vessel(100, "The Kraken", 50)
+	assert_true(r["success"])
+	assert_eq(r["gold"], 50)
+	assert_eq(r["name"], "The Kraken")
+
 func test_buy_upgrade() -> void:
 	var u: Dictionary = {"engine_speed": 0}
 	var r: Dictionary = PubShopScript.buy_upgrade(200, u, "engine_speed", 100)

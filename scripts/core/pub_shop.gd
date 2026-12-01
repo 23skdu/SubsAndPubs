@@ -40,6 +40,11 @@ static func buy_parrot(gold: int, price: int = PARROT_PRICE) -> Dictionary:
 		return {"success": false, "gold": gold, "parrot": false}
 	return {"success": true, "gold": gold - price, "parrot": true}
 
+static func rename_vessel(gold: int, new_name: String, cost: int = 50) -> Dictionary:
+	if gold < cost or new_name.strip_edges().is_empty():
+		return {"success": false, "gold": gold, "name": ""}
+	return {"success": true, "gold": gold - cost, "name": new_name.strip_edges()}
+
 static func buy_upgrade(gold: int, upgrades: Dictionary, key: String, economy_cost: int) -> Dictionary:
 	if gold < economy_cost:
 		return {"success": false, "gold": gold, "upgrades": upgrades}

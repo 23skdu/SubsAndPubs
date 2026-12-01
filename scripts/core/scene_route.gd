@@ -9,6 +9,7 @@ const ROUTES: Dictionary = {
 	&"underwater": "res://scenes/world/underwater.tscn",
 	&"pub_island": "res://scenes/world/pub_island.tscn",
 	&"trap_cove": "res://scenes/world/trap_cove.tscn",
+	&"world_map": "res://scenes/world/world_map.tscn",
 }
 
 const ADJACENT: Dictionary = {
@@ -16,9 +17,10 @@ const ADJACENT: Dictionary = {
 	&"main_menu": [&"name_entry", &"underwater"],
 	&"name_entry": [&"underwater", &"main_menu"],
 	&"ocean": [&"main_menu"],
-	&"underwater": [&"main_menu", &"pub_island", &"trap_cove"],
+	&"underwater": [&"main_menu", &"pub_island", &"trap_cove", &"world_map"],
 	&"pub_island": [&"underwater", &"main_menu"],
 	&"trap_cove": [&"underwater", &"pub_island", &"main_menu"],
+	&"world_map": [&"underwater", &"main_menu"],
 }
 
 static func has_route(key: StringName) -> bool:
