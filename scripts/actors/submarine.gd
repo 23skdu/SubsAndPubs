@@ -35,6 +35,20 @@ var sonar_wave_radius: float = 0.0
 var sonar_wave_max: float = 0.0
 var sonar_wave_active: bool = false
 var touch_move_vec: Vector2 = Vector2.ZERO
+var grab_timer: float = 0.0
+var ink_timer: float = 0.0
+
+func apply_grab(duration: float) -> void:
+	grab_timer = maxf(grab_timer, duration)
+
+func apply_ink(duration: float) -> void:
+	ink_timer = maxf(ink_timer, duration)
+
+func is_grabbed() -> bool:
+	return grab_timer > 0.0
+
+func is_inked() -> bool:
+	return ink_timer > 0.0
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 func _ready() -> void:
@@ -49,9 +63,15 @@ func _ready() -> void:
 	hull_hp = GameState.hull_hp if GameState.hull_hp > 0 else max_hull
 	engine_level = int(GameState.upgrades.get("engine_speed", 0))
 	max_speed = 200.0 + (engine_level * 40.0)
+	# cosmetic hull parts
+	if anim:
+		if GameState.cosmetics.has("hull_paint"):
+			anim.self_modulate = Color(1.0, 0.85, 0.4)
 
 func _physics_process(delta: float) -> void:
 	sonar_timer = maxf(0.0, sonar_timer - delta)
+	grab_timer = maxf(0.0, grab_timer - delta)
+	ink_timer = maxf(0.0, ink_timer - delta)
 	if sonar_wave_active:
 		sonar_wave_radius += (sonar_wave_max * 1.4) * delta
 		if sonar_wave_radius >= sonar_wave_max:
@@ -62,7 +82,8 @@ func _physics_process(delta: float) -> void:
 	input_vec.y = Input.get_axis("ui_up", "ui_down")
 	if input_vec.is_zero_approx() and not touch_move_vec.is_zero_approx():
 		input_vec = touch_move_vec
-	velocity = velocity.move_toward(input_vec * max_speed, thrust * delta)
+	var effective_speed: float = max_speed * (0.45 if grab_timer > 0.0 else 1.0)
+	velocity = velocity.move_toward(input_vec * effective_speed, thrust * delta)
 	# buoyancy drift upward
 	velocity.y -= buoyancy * delta * 0.1
 	move_and_slide()
@@ -86,7 +107,8 @@ func _draw() -> void:
 
 func get_sonar_range() -> float:
 	var sonar_lvl: int = int(GameState.upgrades.get("sonar_range", 0))
-	return float(Sonar.scan_range(GameState.sonar_range, sonar_lvl)) * 3.5
+	var base: float = float(Sonar.scan_range(GameState.sonar_range, sonar_lvl)) * 3.5
+	return base * (0.4 if ink_timer > 0.0 else 1.0)
 
 func can_ping_sonar() -> bool:
 	return sonar_timer <= 0.0
@@ -126,9 +148,10 @@ func take_damage(amount: int) -> void:
 	var sprite: Node = get_node_or_null("AnimatedSprite2D")
 	if sprite:
 		sprite.modulate = Color(1, 0.3, 0.3)
-		await get_tree().create_timer(0.15).timeout
-		if is_instance_valid(self) and is_instance_valid(sprite):
-			sprite.modulate = Color(1, 1, 1)
+		get_tree().create_timer(0.15).timeout.connect(func():
+			if is_instance_valid(self) and is_instance_valid(sprite):
+				sprite.modulate = Color(1, 1, 1)
+		)
 
 func refuel(amount: int) -> void:
 	rum = Survival.refill(rum, amount, max_rum)

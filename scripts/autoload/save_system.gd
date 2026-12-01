@@ -33,6 +33,8 @@ func save_game(slot: int = active_slot) -> void:
 		"discovered_islands": GameState.discovered_islands,
 		"region_progress": GameState.region_progress,
 		"settings": GameState.settings,
+		"scrap": GameState.scrap,
+		"cosmetics": GameState.cosmetics,
 	}
 	var file: FileAccess = FileAccess.open(slot_path(active_slot), FileAccess.WRITE)
 	if file:
@@ -80,6 +82,12 @@ func load_game(slot: int = active_slot) -> bool:
 	var sett: Variant = data.get("settings", {})
 	if sett is Dictionary:
 		GameState.settings = sett.duplicate(true)
+	GameState.scrap = int(data.get("scrap", 0))
+	var cos: Variant = data.get("cosmetics", [])
+	if cos is Array:
+		GameState.cosmetics.clear()
+		for c in cos:
+			GameState.cosmetics.append(String(c))
 	return true
 
 func has_save(slot: int = active_slot) -> bool:

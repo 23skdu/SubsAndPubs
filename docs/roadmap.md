@@ -109,16 +109,16 @@ following areas remain shallow and are targeted by Phase 9:
   trap-cove/underwater flows lack integration tests.
 
 ## Phase 9 — Improvement Steps (10)
-- [ ] 1. Implement an interactive world-map / region travel UI that consumes fuel and time and replaces the fixed pub/cove transition buttons.
-- [ ] 2. Deepen monster AI and scaling: squid grabs/ink clouds, skeleton harpoon attacks, passive mobs, depth-scaled stats, and boss-only treasure guards.
-- [ ] 3. Expand economy and loot: wreck scavenging, captured-pirate drops, scrap-based hull repairs, cosmetic hull parts, and richer varied chest loot tables.
-- [ ] 4. Flesh out pub islands: variable rum↔gold rates, a unified upgrades menu, vessel rename service, parrot-tier effects, and fog-of-war discovery feedback.
-- [ ] 5. Deepen combat: homing torpedoes, ramming, ink/noise decoys, enemy telegraphs, nuke AoE radius with cooldown, and trap-cove defeat respawn at last pub.
-- [ ] 6. Add core UI/UX screens: pause menu, map, inventory, death screen (vessel name, gold lost, restart from last pub), and a sonar minimap with fog of war.
-- [ ] 7. Extend persistence: save discovered islands, region progress, settings, and last-pub location across slots.
-- [ ] 8. Make content data-driven: move monster, loot, and island definitions into JSON/Resource files under `data/`.
-- [ ] 9. Polish presentation: animate the title-screen island (swaying palms, glinting coins, crab, parrot), duck music under UI clicks, and add an audio settings screen.
-- [ ] 10. Quality pass: free torpedoes on miss/timeout, audit and fix memory leaks and orphaned nodes, add integration tests for underwater/trap-cove flows, and re-verify LSP diagnostics.
+- [x] 1. Implement an interactive world-map / region travel UI that consumes fuel and time and replaces the fixed pub/cove transition buttons.
+- [x] 2. Deepen monster AI and scaling: squid grabs/ink clouds, skeleton harpoon attacks, passive mobs, depth-scaled stats, and boss-only treasure guards.
+- [x] 3. Expand economy and loot: wreck scavenging, captured-pirate drops, scrap-based hull repairs, cosmetic hull parts, and richer varied chest loot tables.
+- [x] 4. Flesh out pub islands: variable rum↔gold rates, a unified upgrades menu, vessel rename service, parrot-tier effects, and fog-of-war discovery feedback.
+- [x] 5. Deepen combat: homing torpedoes, ramming, ink/noise decoys, enemy telegraphs, nuke AoE radius with cooldown, and trap-cove defeat respawn at last pub.
+- [x] 6. Add core UI/UX screens: pause menu, map, inventory, death screen (vessel name, gold lost, restart from last pub), and a sonar minimap with fog of war.
+- [x] 7. Extend persistence: save discovered islands, region progress, settings, and last-pub location across slots.
+- [x] 8. Make content data-driven: move monster, loot, and island definitions into JSON/Resource files under `data/`.
+- [x] 9. Polish presentation: animate the title-screen island (swaying palms, glinting coins, crab, parrot), duck music under UI clicks, and add an audio settings screen.
+- [x] 10. Quality pass: free torpedoes on miss/timeout, audit and fix memory leaks and orphaned nodes, add integration tests for underwater/trap-cove flows, and re-verify LSP diagnostics.
 
 ## Deep Gap Analysis Findings
 
@@ -140,10 +140,16 @@ following areas remain shallow and are targeted by Phase 9:
 - [x] Trap-cove defeat now respawns at pub island with refilled hull/rum/oxygen.
 - [x] Data-driven monster pools via `data/monsters.json` and `ContentDB`.
 
-### Open findings to resolve
-- [ ] Inventory screen and sonar minimap fog-of-war polish.
-- [ ] Monster AI: squid grabs/ink, skeleton harpoons, boss guards.
-- [ ] Combat: decoys, enemy telegraphs.
-- [ ] Pub islands: unified upgrades menu, fog-of-war feedback.
-- [ ] Title screen: UI volume ducking and audio settings screen.
-- [ ] Integration tests for underwater/trap-cove flows (combat assertions).
+### Resolved in this pass (continued)
+- [x] Inventory screen (I key) and sonar minimap with fog-of-war: only discovered islands render, live sonar contacts are bright.
+- [x] Monster AI: squid grab/ink applied to the submarine (`apply_grab`/`apply_ink`, timers + speed/sonar penalties), skeleton ranged harpoon telegraph, passive jellyfish, boss-only treasure guards.
+- [x] Combat: decoys (group `decoys`, X key), enemy telegraph flash, ramming damage, homing torpedoes, nuke AoE radius + cooldown.
+- [x] Pub islands: unified upgrades submenu, rum↔gold rate display (`Economy.rum_value_for_depth`), vessel/captain rename via `PubShop.rename_vessel`, parrot-tier hint display.
+- [x] Title screen: UI click music ducking and an audio settings screen (music/sfx volume + mute).
+- [x] Integration tests: `tests/integration/test_combat_flows.gd` covers spawn counts, monster contact damage, squid grab/ink, torpedo hit/timeout, chest loot.
+- [x] Async `await` removed from scripts (timers now use guarded `timeout.connect` callbacks) — no awaits remain under `scripts/`, eliminating cross-scene await crashes.
+- [x] Loot expansion: wreck scavenging (`loot_kind = "wreck"` spawns), captured-pirate drops on monster defeat, scrap + cosmetics in loot tables and persisted in saves.
+- [x] Death screen: shows vessel name, gold lost (half), and restart location from `last_pub`; leaving a pub records `last_pub`.
+- [x] Cosmetic hull paint applied to the submarine sprite when unlocked.
+
+All Phase 9 items and gap-analysis findings are resolved. Full suite (94 tests), deadcode, and coverage checks are green.

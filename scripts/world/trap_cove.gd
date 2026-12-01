@@ -121,6 +121,7 @@ func _victory() -> void:
 	GameState.gold += PirateCove.reward_gold(depth, rng)
 	SaveSystem.save_game()
 	hud.text = "Victory! Returning to sea..."
-	await get_tree().create_timer(1.5).timeout
-	if is_instance_valid(self):
-		SceneDirector.request_transition(&"underwater")
+	get_tree().create_timer(1.5).timeout.connect(func():
+		if is_instance_valid(self):
+			SceneDirector.request_transition(&"underwater")
+	)

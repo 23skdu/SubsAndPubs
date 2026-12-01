@@ -117,9 +117,29 @@ func _spawn_encounter() -> void:
 	for i in range(count):
 		var m: Node = MonsterScene.instantiate()
 		m.monster_type = MonsterSpawn.pick_monster(depth, rng)
+		var mstats: Dictionary = MonsterSpawn.stats_for(String(m.monster_type), depth)
+		m.hp = int(mstats["hp"])
+		m.damage = int(mstats["damage"])
+		m.speed = float(mstats["speed"])
 		m.position = Vector2(rng.randf_range(-400, 400), rng.randf_range(-200, 200))
 		m.target = submarine
+		m.defeated.connect(func():
+			# captured-pirate / defeated monster drops
+			var drop: Dictionary = LootTable.roll_defeated_pirate(rng)
+			GameState.gold += int(drop["gold"])
+			GameState.rum = min(GameState.max_rum, GameState.rum + int(drop["rum"]))
+			GameState.torpedoes += int(drop["torpedoes"])
+			_update_hud()
+		)
 		add_child(m)
+	# wreck scavenging: sunken wrecks with scrap
+	for i in range(2):
+		var wreck: Node = TreasureScene.instantiate()
+		wreck.loot_kind = "wreck"
+		wreck.guarded = false
+		wreck.position = Vector2(rng.randf_range(-600, 600), rng.randf_range(-300, 400))
+		wreck.opened.connect(_on_chest_opened)
+		add_child(wreck)
 	var chest: Node = TreasureScene.instantiate()
 	chest.position = Vector2(300, 200)
 	chest.opened.connect(_on_chest_opened)
@@ -128,6 +148,17 @@ func _spawn_encounter() -> void:
 			chest.open(rng)
 	)
 	add_child(chest)
+	# boss-only treasure guard
+	if chest.get("guarded"):
+		var boss: Node = MonsterScene.instantiate()
+		boss.monster_type = MonsterSpawn.boss_for_treasure(depth, rng)
+		var stats: Dictionary = MonsterSpawn.stats_for(String(boss.monster_type), depth)
+		boss.hp = int(stats["hp"])
+		boss.damage = int(stats["damage"])
+		boss.speed = float(stats["speed"])
+		boss.position = chest.position + Vector2(80, -40)
+		boss.target = submarine
+		add_child(boss)
 
 func _build_boundaries() -> void:
 	var walls := StaticBody2D.new()
@@ -340,8 +371,9 @@ func _build_death_panel() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	death_panel.add_child(bg)
 	var lbl := Label.new()
+	lbl.name = "DeathText"
 	lbl.text = "VESSEL LOST — Restarting from last pub..."
-	lbl.position = Vector2(420, 340)
+	lbl.position = Vector2(340, 320)
 	lbl.add_theme_font_override("font", font)
 	lbl.add_theme_font_size_override("font_size", 28)
 	lbl.add_theme_color_override("font_color", Color(1, 0.8, 0.8))
@@ -390,22 +422,23 @@ func _build_pause_menu() -> void:
 	add_child(canvas)
 
 func _handle_death() -> void:
-	await get_tree().create_timer(1.5).timeout
-	if not is_instance_valid(self):
-		return
-	GameState.rum = GameState.max_rum
-	GameState.cargo_weight = 0
-	GameState.hull_hp = GameState.max_hull
-	GameState.oxygen = GameState.max_oxygen
-	get_tree().paused = false
-	SceneDirector.request_transition(&"pub_island")
+	get_tree().create_timer(1.5).timeout.connect(func():
+		if not is_instance_valid(self):
+			return
+		GameState.rum = GameState.max_rum
+		GameState.cargo_weight = 0
+		GameState.hull_hp = GameState.max_hull
+		GameState.oxygen = GameState.max_oxygen
+		get_tree().paused = false
+		SceneDirector.request_transition(&"pub_island")
+	)
 
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
 		return
-	var text: String = "HULL %d/%d  RUM %d  O2 %d  DEPTH %dm  GOLD %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d" % [
+	var text: String = "HULL %d/%d  RUM %d  O2 %d  DEPTH %dm  GOLD %d  SCRAP %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d" % [
 		submarine.hull_hp, submarine.max_hull, submarine.rum, submarine.oxygen, depth,
-		GameState.gold, GameState.cargo_weight, GameState.cargo_capacity,
+		GameState.gold, GameState.scrap, GameState.cargo_weight, GameState.cargo_capacity,
 		GameState.torpedoes, GameState.depth_charges, GameState.nuke_missiles
 	]
 	hud_label.text = text
@@ -420,15 +453,30 @@ func _on_submarine_sonar_pinged(origin: Vector2, scan_radius: float) -> void:
 	var sonar_lvl: int = int(GameState.upgrades.get("sonar_range", 0))
 	var eff_range: int = Sonar.scan_range(GameState.sonar_range, sonar_lvl)
 	detected_islands = Sonar.detect_islands(candidate_islands, eff_range)
-	# update minimap dots
+	# fog-of-war discovery feedback
+	var new_names: Array[String] = []
+	for isl in detected_islands:
+		var nm: String = String(isl.get("name", ""))
+		if not nm.is_empty() and not GameState.discovered_islands.has(nm):
+			GameState.discovered_islands.append(nm)
+			isl["discovered"] = true
+			new_names.append(nm)
+	# update minimap dots (fog of war: only discovered islands render; live ones are bright)
 	if minimap_box:
 		for c in minimap_box.get_children():
 			if c is ColorRect and c.size != Vector2(180, 180):
 				c.queue_free()
 		var i: int = 0
-		for isl in detected_islands:
+		for isl in candidate_islands:
+			var nm: String = String(isl.get("name", ""))
+			if not GameState.discovered_islands.has(nm):
+				continue
+			var live: bool = detected_islands.has(isl)
 			var dot := ColorRect.new()
-			dot.color = Color(0.2, 1.0, 0.6) if bool(isl.get("is_pub", false)) else Color(1.0, 0.4, 0.4)
+			if bool(isl.get("is_pub", false)):
+				dot.color = Color(0.2, 1.0, 0.6) if live else Color(0.1, 0.5, 0.3)
+			else:
+				dot.color = Color(1.0, 0.4, 0.4) if live else Color(0.5, 0.2, 0.2)
 			dot.size = Vector2(6, 6)
 			dot.position = Vector2(90 + (i % 3) * 20 - 20, 90 + int(i / 3) * 20 - 20)
 			minimap_box.add_child(dot)
@@ -454,12 +502,14 @@ func _on_submarine_sonar_pinged(origin: Vector2, scan_radius: float) -> void:
 		var first_island: Dictionary = detected_islands[0]
 		summary += " [%s" % String(first_island.get("name", "Unknown Island"))
 		if GameState.has_parrot:
-			summary += " — " + Parrot.hint_for(first_island)
+			summary += " — " + Parrot.hint_for(first_island, int(GameState.upgrades.get("parrot_tier", 0)))
 		summary += "]"
 	elif GameState.has_parrot:
 		var pubs: Array = Parrot.find_pub_islands(candidate_islands)
 		if not pubs.is_empty():
 			summary += " | Parrot senses a pub at %dm" % int(pubs[0].get("distance", 0))
+	if not new_names.is_empty():
+		summary += " | NEW: %s" % ", ".join(new_names)
 	sonar_status_text = summary
 	_update_hud()
 
@@ -469,6 +519,16 @@ func _process(_delta: float) -> void:
 	depth = clampi(40 + int(submarine.global_position.y / 15.0), 10, 200)
 	if (submarine.hull_hp <= 0 or Survival.is_stranded(submarine.rum, submarine.oxygen)) and not is_dead:
 		is_dead = true
+		# death consequences: lose half your loose gold, restart at last pub
+		var lost: int = int(GameState.gold / 2.0)
+		GameState.gold -= lost
+		var death_lbl: Node = death_panel.find_child("DeathText", true, false) if death_panel else null
+		if death_lbl and death_lbl is Label:
+			(death_lbl as Label).text = "%s lost %d gold — restarting from %s..." % [
+				GameState.vessel_name if GameState.vessel_name != "" else "Your vessel",
+				lost,
+				GameState.last_pub if GameState.last_pub != "" else "the last pub"
+			]
 		if death_panel:
 			death_panel.visible = true
 		_handle_death()
@@ -488,6 +548,16 @@ func _on_chest_opened(loot: Dictionary) -> void:
 	GameState.gold += int(loot.get("gold", 0))
 	var rum: int = int(loot.get("rum", 0))
 	var ammo: int = int(loot.get("torpedoes", 0))
+	GameState.scrap += int(loot.get("scrap", 0))
+	var cosmetic: String = String(loot.get("cosmetic", ""))
+	if not cosmetic.is_empty() and not GameState.cosmetics.has(cosmetic):
+		GameState.cosmetics.append(cosmetic)
+	var upgrade: String = String(loot.get("upgrade", ""))
+	if not upgrade.is_empty():
+		GameState.upgrades = Upgrades.apply_upgrade(GameState.upgrades, upgrade)
+		if upgrade == "hull_armor":
+			GameState.max_hull += 10
+			GameState.hull_hp = GameState.max_hull
 	# enforce cargo capacity
 	var rum_weight: int = rum * 2
 	var ammo_weight: int = ammo * 1

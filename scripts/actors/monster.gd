@@ -46,13 +46,30 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	cooldown = max(0.0, cooldown - delta)
+	if anim and cooldown > 0.2:
+		anim.modulate = Color(1, 1, 1)
 	if target and is_instance_valid(target):
 		# decoy attraction
 		var decoy_target: Node2D = _nearest_decoy()
 		var actual_target: Node2D = decoy_target if decoy_target else target
 		var dir: Vector2 = (actual_target.global_position - global_position).normalized()
 		global_position += dir * speed * delta
-		if global_position.distance_to(target.global_position) < 24.0 and cooldown <= 0.0:
+		var dist: float = global_position.distance_to(target.global_position)
+		if monster_type == "squid" and dist < 90.0 and cooldown <= 0.0 and target.has_method("apply_grab"):
+			# tentacle grab: slow the submarine and lay an ink cloud over sonar
+			target.apply_grab(1.5)
+			if target.has_method("apply_ink"):
+				target.apply_ink(4.0)
+			cooldown = 3.0
+		elif monster_type == "skeleton_pirate" and dist >= 60.0 and dist <= 160.0 and cooldown <= 0.5:
+			# harpoon shot at range, telegraphed
+			if anim:
+				anim.modulate = Color(1.0, 0.4, 0.4)
+			if cooldown <= 0.0:
+				if target.has_method("take_damage"):
+					target.take_damage(damage)
+				cooldown = 2.0
+		if dist < 24.0 and cooldown <= 0.0:
 			if not passive and target.has_method("take_damage"):
 				target.take_damage(damage)
 			# ramming: fast submarine damages monster on contact
@@ -60,7 +77,7 @@ func _physics_process(delta: float) -> void:
 				take_damage(8)
 			cooldown = 1.0
 		# telegraph
-		if not passive and global_position.distance_to(target.global_position) < 40.0 and cooldown <= 0.2:
+		if not passive and dist < 40.0 and cooldown <= 0.2:
 			if anim:
 				anim.modulate = Color(1.0, 0.4, 0.4)
 

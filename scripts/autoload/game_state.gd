@@ -33,6 +33,8 @@ var last_pub: String = ""
 var discovered_islands: Array[String] = []
 var region_progress: int = 0
 var settings: Dictionary = {}
+var scrap: int = 0
+var cosmetics: Array[String] = []
 var upgrades: Dictionary = {
 	"engine_speed": 0,
 	"multi_torpedo": 0,
@@ -64,6 +66,8 @@ func reset() -> void:
 	discovered_islands = []
 	region_progress = 0
 	settings = {}
+	scrap = 0
+	cosmetics = []
 	upgrades = {
 		"engine_speed": 0,
 		"multi_torpedo": 0,

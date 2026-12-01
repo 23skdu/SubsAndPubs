@@ -60,11 +60,11 @@ func play_sfx(path: String) -> void:
 	# duck music briefly
 	if music_player and music_player.playing:
 		music_player.volume_db -= 6.0
-		_restore_music_volume()
+		var tree := get_tree()
+		if tree:
+			tree.create_timer(0.2).timeout.connect(func():
+				if music_player:
+					music_player.volume_db = linear_to_db(music_volume)
+			)
 	sfx_player.stream = stream
 	sfx_player.play()
-
-func _restore_music_volume() -> void:
-	await get_tree().create_timer(0.2).timeout
-	if music_player:
-		music_player.volume_db = linear_to_db(music_volume)

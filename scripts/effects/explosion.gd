@@ -14,6 +14,7 @@ func _ready() -> void:
 	particles.color = Color(1.0, 0.6, 0.2, 0.9)
 	add_child(particles)
 	particles.emitting = true
-	await get_tree().create_timer(0.8).timeout
-	if is_instance_valid(self):
-		queue_free()
+	get_tree().create_timer(0.8).timeout.connect(func():
+		if is_instance_valid(self):
+			queue_free()
+	)
