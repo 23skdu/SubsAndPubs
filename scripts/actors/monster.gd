@@ -47,7 +47,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	cooldown = max(0.0, cooldown - delta)
 	if target and is_instance_valid(target):
-		var dir: Vector2 = (target.global_position - global_position).normalized()
+		# decoy attraction
+		var decoy_target: Node2D = _nearest_decoy()
+		var actual_target: Node2D = decoy_target if decoy_target else target
+		var dir: Vector2 = (actual_target.global_position - global_position).normalized()
 		global_position += dir * speed * delta
 		if global_position.distance_to(target.global_position) < 24.0 and cooldown <= 0.0:
 			if not passive and target.has_method("take_damage"):
@@ -60,6 +63,19 @@ func _physics_process(delta: float) -> void:
 		if not passive and global_position.distance_to(target.global_position) < 40.0 and cooldown <= 0.2:
 			if anim:
 				anim.modulate = Color(1.0, 0.4, 0.4)
+
+func _nearest_decoy() -> Node2D:
+	if get_tree() == null:
+		return null
+	var best: Node2D = null
+	var best_dist: float = 9999.0
+	for n in get_tree().get_nodes_in_group("decoys"):
+		if n is Node2D and is_instance_valid(n):
+			var d: float = global_position.distance_to((n as Node2D).global_position)
+			if d < best_dist:
+				best_dist = d
+				best = n as Node2D
+	return best
 
 func take_damage(amount: int) -> void:
 	if _dead:

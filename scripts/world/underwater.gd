@@ -552,6 +552,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_H:
 			_haul_nearest_chest()
 			return
+		if event.keycode == KEY_X:
+			if GameState.depth_charges > 0:
+				GameState.depth_charges -= 1
+				var decoy := Node2D.new()
+				decoy.add_to_group("decoys")
+				decoy.position = submarine.global_position
+				add_child(decoy)
+				var timer := get_tree().create_timer(5.0)
+				timer.timeout.connect(func():
+					if is_instance_valid(decoy):
+						decoy.queue_free()
+				)
+				_update_hud()
+			return
 		if event.keycode == KEY_E:
 			SceneDirector.request_transition(&"pub_island")
 			return
