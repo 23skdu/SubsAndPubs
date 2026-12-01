@@ -2,6 +2,8 @@ extends Node
 
 var music_player: AudioStreamPlayer = null
 var sfx_player: AudioStreamPlayer = null
+var music_volume: float = 1.0
+var sfx_volume: float = 0.8
 
 func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
@@ -11,6 +13,7 @@ func _ready() -> void:
 	sfx_player.bus = "Master"
 	sfx_player.volume_db = -8.0
 	add_child(sfx_player)
+	_apply_volumes()
 
 func _exit_tree() -> void:
 	if music_player:
@@ -19,6 +22,20 @@ func _exit_tree() -> void:
 	if sfx_player:
 		sfx_player.stop()
 		sfx_player.stream = null
+
+func _apply_volumes() -> void:
+	if music_player:
+		music_player.volume_db = linear_to_db(music_volume)
+	if sfx_player:
+		sfx_player.volume_db = linear_to_db(sfx_volume) - 8.0
+
+func set_music_volume(v: float) -> void:
+	music_volume = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+
+func set_sfx_volume(v: float) -> void:
+	sfx_volume = clampf(v, 0.0, 1.0)
+	_apply_volumes()
 
 func play_music(path: String, loop: bool = true) -> void:
 	if DisplayServer.get_name() == "headless":

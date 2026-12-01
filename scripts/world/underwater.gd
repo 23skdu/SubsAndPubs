@@ -17,6 +17,8 @@ var candidate_islands: Array[Dictionary] = []
 var detected_islands: Array = []
 var sonar_status_text: String = "Press TAB or Q to ping sonar"
 var pause_panel: Control = null
+var death_panel: Control = null
+var is_dead: bool = false
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -30,6 +32,7 @@ func _ready() -> void:
 	_generate_region_islands()
 	_build_hud()
 	_build_pause_menu()
+	_build_death_panel()
 	_spawn_encounter()
 
 func _build_3d_backdrop() -> void:
@@ -289,6 +292,27 @@ func _build_hud() -> void:
 	submarine.sonar_pinged.connect(_on_submarine_sonar_pinged)
 	_update_hud()
 
+func _build_death_panel() -> void:
+	death_panel = Control.new()
+	death_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_panel.visible = false
+	death_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var bg := ColorRect.new()
+	bg.color = Color(0.2, 0.0, 0.0, 0.7)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_panel.add_child(bg)
+	var lbl := Label.new()
+	lbl.text = "VESSEL LOST — Restarting from last pub..."
+	lbl.position = Vector2(420, 340)
+	lbl.add_theme_font_override("font", font)
+	lbl.add_theme_font_size_override("font_size", 28)
+	lbl.add_theme_color_override("font_color", Color(1, 0.8, 0.8))
+	death_panel.add_child(lbl)
+	var canvas := CanvasLayer.new()
+	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
+	canvas.add_child(death_panel)
+	add_child(canvas)
+
 func _build_pause_menu() -> void:
 	pause_panel = Control.new()
 	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -326,6 +350,17 @@ func _build_pause_menu() -> void:
 	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
 	canvas.add_child(pause_panel)
 	add_child(canvas)
+
+func _handle_death() -> void:
+	await get_tree().create_timer(1.5).timeout
+	if not is_instance_valid(self):
+		return
+	GameState.rum = GameState.max_rum
+	GameState.cargo_weight = 0
+	GameState.hull_hp = GameState.max_hull
+	GameState.oxygen = GameState.max_oxygen
+	get_tree().paused = false
+	SceneDirector.request_transition(&"pub_island")
 
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
@@ -381,12 +416,11 @@ func _process(_delta: float) -> void:
 	if submarine == null:
 		return
 	depth = clampi(40 + int(submarine.global_position.y / 15.0), 10, 200)
-	if submarine.hull_hp <= 0 or Survival.is_stranded(submarine.rum, submarine.oxygen):
-		GameState.rum = GameState.max_rum
-		GameState.cargo_weight = 0
-		GameState.hull_hp = GameState.max_hull
-		GameState.oxygen = GameState.max_oxygen
-		SceneDirector.request_transition(&"pub_island")
+	if (submarine.hull_hp <= 0 or Survival.is_stranded(submarine.rum, submarine.oxygen)) and not is_dead:
+		is_dead = true
+		if death_panel:
+			death_panel.visible = true
+		_handle_death()
 
 func _haul_nearest_chest() -> void:
 	if submarine == null:
