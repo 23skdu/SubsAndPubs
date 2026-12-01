@@ -19,6 +19,7 @@ var sonar_status_text: String = "Press TAB or Q to ping sonar"
 var pause_panel: Control = null
 var death_panel: Control = null
 var is_dead: bool = false
+var minimap_box: Control = null
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -281,6 +282,15 @@ func _build_hud() -> void:
 		nuke_btn.pressed.connect(_fire_nuke)
 		touch_bar.add_child(nuke_btn)
 
+	minimap_box = Control.new()
+	minimap_box.position = Vector2(1080, 20)
+	minimap_box.custom_minimum_size = Vector2(180, 180)
+	var mm_bg := ColorRect.new()
+	mm_bg.color = Color(0.05, 0.1, 0.15, 0.8)
+	mm_bg.size = Vector2(180, 180)
+	minimap_box.add_child(mm_bg)
+	canvas.add_child(minimap_box)
+
 	if GameState.high_contrast:
 		hud_label.add_theme_color_override("font_color", Color(1.0, 1.0, 0.2))
 		sonar_label.add_theme_color_override("font_color", Color(0.2, 1.0, 1.0))
@@ -382,6 +392,19 @@ func _on_submarine_sonar_pinged(origin: Vector2, scan_radius: float) -> void:
 	var sonar_lvl: int = int(GameState.upgrades.get("sonar_range", 0))
 	var eff_range: int = Sonar.scan_range(GameState.sonar_range, sonar_lvl)
 	detected_islands = Sonar.detect_islands(candidate_islands, eff_range)
+	# update minimap dots
+	if minimap_box:
+		for c in minimap_box.get_children():
+			if c is ColorRect and c.size != Vector2(180, 180):
+				c.queue_free()
+		var i: int = 0
+		for isl in detected_islands:
+			var dot := ColorRect.new()
+			dot.color = Color(0.2, 1.0, 0.6) if bool(isl.get("is_pub", false)) else Color(1.0, 0.4, 0.4)
+			dot.size = Vector2(6, 6)
+			dot.position = Vector2(90 + (i % 3) * 20 - 20, 90 + int(i / 3) * 20 - 20)
+			minimap_box.add_child(dot)
+			i += 1
 	var target_list: Array = []
 	for child in get_children():
 		if child.is_in_group("monsters") and child is Node2D:

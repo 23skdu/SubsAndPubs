@@ -52,6 +52,9 @@ func _physics_process(delta: float) -> void:
 		if global_position.distance_to(target.global_position) < 24.0 and cooldown <= 0.0:
 			if not passive and target.has_method("take_damage"):
 				target.take_damage(damage)
+			# ramming: fast submarine damages monster on contact
+			if target is CharacterBody2D and (target as CharacterBody2D).velocity.length() > 120.0:
+				take_damage(8)
 			cooldown = 1.0
 		# telegraph
 		if not passive and global_position.distance_to(target.global_position) < 40.0 and cooldown <= 0.2:

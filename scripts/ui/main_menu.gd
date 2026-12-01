@@ -10,6 +10,8 @@ var font: FontFile = null
 var info_panel: PanelContainer = null
 var info_title: Label = null
 var info_body: RichTextLabel = null
+var fronds: Array[Node] = []
+var _sway_time: float = 0.0
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -116,6 +118,7 @@ func _build_backdrop() -> void:
 		frond.rotation = deg_to_rad(-30 + i*15)
 		frond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(frond)
+		fronds.append(frond)
 
 	# Treasure chest
 	var chest_body := ColorRect.new()
@@ -294,6 +297,13 @@ func _build_menu() -> void:
 	stack.add_child(back_btn)
 
 	play_btn.grab_focus()
+
+func _process(delta: float) -> void:
+	_sway_time += delta
+	for i in range(fronds.size()):
+		var f: Node = fronds[i]
+		if f is Control:
+			(f as Control).rotation = deg_to_rad(-30 + i*15) + sin(_sway_time * 1.5 + i) * 0.05
 
 func _on_play() -> void:
 	play_requested.emit()
