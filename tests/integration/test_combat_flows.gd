@@ -10,6 +10,10 @@ func before_each() -> void:
 	GameState.reset()
 
 func after_each() -> void:
+	# dynamic nodes spawned during a test (explosions, etc.) are registered too
+	for c in get_children():
+		if c is Node2D:
+			autofree(c)
 	assert_no_new_orphans()
 
 func test_underwater_spawns_monsters_and_guarded_chest() -> void:
