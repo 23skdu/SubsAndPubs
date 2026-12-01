@@ -129,17 +129,24 @@ following areas remain shallow and are targeted by Phase 9:
 - [x] Async `await` frees (treasure chest, explosion, submarine flash) could run on freed instances; added `is_instance_valid` guards.
 - [x] Explosion VFX could be parented to the wrong/missing node; now parents to the projectile's parent.
 - [x] Torpedo/depth-charge cleanup on miss/timeout retained (lifetime + queue_free).
-- [x] Deadcode check passes (35 scripts referenced); coverage check passes (16 core modules, 100%).
+- [x] Deadcode check passes; coverage check passes (17 core modules, 100%).
+- [x] Persistence extended: discovered islands, region progress, settings, last-pub location.
+- [x] Monster depth-scaled stats added (`MonsterSpawn.stats_for`).
+- [x] Parrot tier-aware hints (`Parrot.hint_for` tier param).
+- [x] Nuke AoE radius and cooldown exposed (`Combat.nuke_radius`, `nuke_cooldown_seconds`).
+- [x] Scrap-based repair cost helper (`Hull.repair_cost`).
+- [x] Richer chest loot scaling by depth (`LootTable.roll_chest` depth param).
+- [x] Variable rum/gold exchange rate by depth (`Economy.rum_value_for_depth`).
+- [x] Trap-cove defeat now respawns at pub island with refilled hull/rum/oxygen.
+- [x] Data-driven monster pools via `data/monsters.json` and `ContentDB`.
 
 ### Open findings to resolve
-- [ ] Trap-cove defeat transitions to the main menu instead of respawning at the last pub.
 - [ ] No pause menu, map, inventory, death screen, or sonar minimap with fog of war.
 - [ ] No interactive world-map/region travel UI consuming fuel (rum) and time.
-- [ ] Monster AI is generic move-toward-target; missing squid grabs/ink, skeleton harpoons, passive mobs, depth scaling, boss guards.
-- [ ] Economy/loot lacks wreck scavenging, captured-pirate drops, scrap repairs, cosmetics, richer chest tables.
-- [ ] Pub islands lack variable rum/gold rates, unified upgrades menu, vessel rename, parrot tiers, fog-of-war feedback.
-- [ ] Combat lacks homing torpedoes, ramming, decoys, enemy telegraphs, nuke AoE/cooldown.
-- [ ] Persistence omits discovered islands, region progress, settings, and last-pub location.
-- [ ] Content is hard-coded; move monster/loot/island definitions to JSON/Resource files.
+- [ ] Monster AI is generic move-toward-target; missing squid grabs/ink, skeleton harpoons, passive mobs, boss guards.
+- [ ] Economy/loot lacks wreck scavenging, captured-pirate drops, cosmetics.
+- [ ] Pub islands lack unified upgrades menu, vessel rename, fog-of-war feedback.
+- [ ] Combat lacks homing torpedoes, ramming, decoys, enemy telegraphs.
+- [ ] Content partially data-driven; extend JSON/Resource coverage to loot and islands.
 - [ ] Title screen lacks animated island details, UI volume ducking, and audio settings.
 - [ ] Integration tests for underwater/trap-cove flows remain shallow (no combat assertions).
