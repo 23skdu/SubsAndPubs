@@ -12,6 +12,7 @@ var info_title: Label = null
 var info_body: RichTextLabel = null
 var fronds: Array[Node] = []
 var _sway_time: float = 0.0
+var audio_panel: PanelContainer = null
 
 func _ready() -> void:
 	font = load(FONT_PATH) as FontFile
@@ -19,6 +20,7 @@ func _ready() -> void:
 	_build_backdrop()
 	_build_music()
 	_build_menu()
+	_build_audio_panel()
 	accessibility_name = "Main menu"
 
 func _build_3d_backdrop() -> void:
@@ -259,7 +261,8 @@ func _build_menu() -> void:
 	audio_btn.add_theme_font_override("font", font)
 	audio_btn.add_theme_font_size_override("font_size", 18)
 	audio_btn.pressed.connect(func():
-		AudioManager.set_music_volume(AudioManager.music_volume + 0.1 if AudioManager.music_volume < 1.0 else 0.0)
+		if audio_panel:
+			audio_panel.visible = not audio_panel.visible
 	)
 	panel.add_child(audio_btn)
 
@@ -314,6 +317,38 @@ func _process(delta: float) -> void:
 		var f: Node = fronds[i]
 		if f is Control:
 			(f as Control).rotation = deg_to_rad(-30 + i*15) + sin(_sway_time * 1.5 + i) * 0.05
+
+func _build_audio_panel() -> void:
+	audio_panel = PanelContainer.new()
+	audio_panel.visible = false
+	audio_panel.position = Vector2(460, 220)
+	audio_panel.custom_minimum_size = Vector2(320, 160)
+	add_child(audio_panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	audio_panel.add_child(margin)
+	var stack := VBoxContainer.new()
+	margin.add_child(stack)
+	var t := Label.new()
+	t.text = "AUDIO SETTINGS"
+	t.add_theme_font_override("font", font)
+	t.add_theme_font_size_override("font_size", 20)
+	stack.add_child(t)
+	var m_btn := Button.new()
+	m_btn.text = "Music Volume"
+	m_btn.pressed.connect(func(): AudioManager.set_music_volume(AudioManager.music_volume + 0.1 if AudioManager.music_volume < 0.99 else 0.0))
+	stack.add_child(m_btn)
+	var s_btn := Button.new()
+	s_btn.text = "SFX Volume"
+	s_btn.pressed.connect(func(): AudioManager.set_sfx_volume(AudioManager.sfx_volume + 0.1 if AudioManager.sfx_volume < 0.99 else 0.0))
+	stack.add_child(s_btn)
+	var back := Button.new()
+	back.text = "BACK"
+	back.pressed.connect(func(): audio_panel.visible = false)
+	stack.add_child(back)
 
 func _on_play() -> void:
 	play_requested.emit()
