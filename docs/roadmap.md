@@ -141,12 +141,9 @@ following areas remain shallow and are targeted by Phase 9:
 - [x] Data-driven monster pools via `data/monsters.json` and `ContentDB`.
 
 ### Open findings to resolve
-- [ ] No pause menu, map, inventory, death screen, or sonar minimap with fog of war.
-- [ ] No interactive world-map/region travel UI consuming fuel (rum) and time.
-- [ ] Monster AI is generic move-toward-target; missing squid grabs/ink, skeleton harpoons, passive mobs, boss guards.
-- [ ] Economy/loot lacks wreck scavenging, captured-pirate drops, cosmetics.
-- [ ] Pub islands lack unified upgrades menu, vessel rename, fog-of-war feedback.
-- [ ] Combat lacks homing torpedoes, ramming, decoys, enemy telegraphs.
-- [ ] Content partially data-driven; extend JSON/Resource coverage to loot and islands.
-- [ ] Title screen lacks animated island details, UI volume ducking, and audio settings.
-- [ ] Integration tests for underwater/trap-cove flows remain shallow (no combat assertions).
+- [ ] Inventory screen and sonar minimap fog-of-war polish.
+- [ ] Monster AI: squid grabs/ink, skeleton harpoons, boss guards.
+- [ ] Combat: decoys, enemy telegraphs.
+- [ ] Pub islands: unified upgrades menu, fog-of-war feedback.
+- [ ] Title screen: UI volume ducking and audio settings screen.
+- [ ] Integration tests for underwater/trap-cove flows (combat assertions).
