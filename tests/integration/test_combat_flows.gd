@@ -86,6 +86,72 @@ func test_chest_gives_loot_and_frees() -> void:
 	var loot: Dictionary = chest.open(rng)
 	assert_true(int(loot.get("gold", 0)) > 0 or int(loot.get("rum", 0)) > 0 or int(loot.get("torpedoes", 0)) > 0)
 
+func test_rum_and_oxygen_drain_per_second_not_per_frame() -> void:
+	var sub: Node = SubmarineScene.instantiate()
+	add_child_autofree(sub)
+	sub.rum = 100
+	sub.oxygen = 100
+	# 4 x 0.5s = 2 seconds of draining at 1 rum/s and 0.5 o2/s
+	for i in range(4):
+		sub._consume(0.5)
+	assert_eq(sub.rum, 98)
+	assert_eq(sub.oxygen, 99)
+
+func test_salvo_torpedoes_home_on_monsters() -> void:
+	var node: Node = UnderwaterScene.instantiate()
+	add_child_autofree(node)
+	GameState.torpedoes = 5
+	node._fire_torpedo_salvo((node.submarine as Node2D).global_position + Vector2(300, 0))
+	var homing_count: int = 0
+	for c in node.get_children():
+		if c.is_in_group("torpedoes") and bool(c.homing):
+			homing_count += 1
+	assert_gt(homing_count, 0)
+
+func test_nuke_respects_radius_and_cooldown() -> void:
+	var node: Node = UnderwaterScene.instantiate()
+	add_child_autofree(node)
+	GameState.nuke_missiles = 2
+	var sub: Node2D = node.submarine
+	# a monster outside the blast radius survives
+	var far: Node = MonsterScene.instantiate()
+	far.monster_type = "shark"
+	node.add_child(far)
+	far.global_position = sub.global_position + Vector2(1000, 0)
+	var far_hp: int = far.hp
+	node._fire_nuke()
+	assert_eq(far.hp, far_hp)
+	assert_gt(node.nuke_cooldown_left, 0.0)
+	# cooldown blocks a second launch even with a monster in range
+	var near: Node = MonsterScene.instantiate()
+	near.monster_type = "shark"
+	node.add_child(near)
+	near.global_position = sub.global_position + Vector2(50, 0)
+	var near_hp: int = near.hp
+	node._fire_nuke()
+	assert_eq(near.hp, near_hp)
+	# once the cooldown expires, in-radius monsters are destroyed
+	node.nuke_cooldown_left = 0.0
+	node._fire_nuke()
+	assert_lt(near.hp, near_hp)
+
+func test_quick_travel_costs_rum() -> void:
+	var node: Node = UnderwaterScene.instantiate()
+	add_child_autofree(node)
+	GameState.rum = 100
+	var rum_before: int = GameState.rum
+	node._quick_travel(&"pub_island")
+	# travel consumed rum (surfacing from the spawn depth)
+	assert_lt(GameState.rum, rum_before)
+	# and it refuses to travel without any rum
+	GameState.rum = 0
+	node._quick_travel(&"trap_cove")
+	assert_eq(GameState.rum, 0)
+	# partial rum is charged (never soft-locks a nearly-dry tank)
+	GameState.rum = 3
+	node._quick_travel(&"trap_cove")
+	assert_eq(GameState.rum, 0)
+
 func _mcp_physics(node: Node, delta: float) -> void:
 	if node.has_method("_physics_process"):
 		node._physics_process(delta)

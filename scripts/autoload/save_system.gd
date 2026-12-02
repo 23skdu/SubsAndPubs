@@ -32,6 +32,7 @@ func save_game(slot: int = active_slot) -> void:
 		"last_pub": GameState.last_pub,
 		"discovered_islands": GameState.discovered_islands,
 		"region_progress": GameState.region_progress,
+		"current_depth": GameState.current_depth,
 		"settings": GameState.settings,
 		"scrap": GameState.scrap,
 		"cosmetics": GameState.cosmetics,
@@ -79,6 +80,7 @@ func load_game(slot: int = active_slot) -> bool:
 		for item in disc:
 			GameState.discovered_islands.append(String(item))
 	GameState.region_progress = int(data.get("region_progress", 0))
+	GameState.current_depth = int(data.get("current_depth", 40))
 	var sett: Variant = data.get("settings", {})
 	if sett is Dictionary:
 		GameState.settings = sett.duplicate(true)

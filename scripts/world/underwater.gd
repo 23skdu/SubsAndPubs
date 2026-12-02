@@ -19,6 +19,7 @@ var sonar_status_text: String = "Press TAB or Q to ping sonar"
 var pause_panel: Control = null
 var death_panel: Control = null
 var is_dead: bool = false
+var nuke_cooldown_left: float = 0.0
 var minimap_box: Control = null
 var inventory_panel: Control = null
 
@@ -172,7 +173,9 @@ func _build_boundaries() -> void:
 
 func _build_submarine() -> void:
 	submarine = SubmarineScene.instantiate()
-	submarine.position = Vector2(0, 0)
+	# spawn at the depth the world map travelled to (depth 40 => y 0)
+	var spawn_depth: int = clampi(GameState.current_depth, 10, 105)
+	submarine.position = Vector2(0, (spawn_depth - 40) * 15)
 	add_child(submarine)
 	var cam := Camera2D.new()
 	cam.enabled = true
@@ -225,7 +228,7 @@ func _build_hud() -> void:
 	pub_btn.custom_minimum_size = Vector2(150, 38)
 	pub_btn.add_theme_font_override("font", font)
 	pub_btn.add_theme_font_size_override("font_size", 15)
-	pub_btn.pressed.connect(func(): SceneDirector.request_transition(&"pub_island"))
+	pub_btn.pressed.connect(func(): _quick_travel(&"pub_island"))
 	action_bar.add_child(pub_btn)
 
 	var cove_btn := Button.new()
@@ -233,7 +236,7 @@ func _build_hud() -> void:
 	cove_btn.custom_minimum_size = Vector2(150, 38)
 	cove_btn.add_theme_font_override("font", font)
 	cove_btn.add_theme_font_size_override("font_size", 15)
-	cove_btn.pressed.connect(func(): SceneDirector.request_transition(&"trap_cove"))
+	cove_btn.pressed.connect(func(): _quick_travel(&"trap_cove"))
 	action_bar.add_child(cove_btn)
 
 	var map_btn := Button.new()
@@ -436,10 +439,11 @@ func _handle_death() -> void:
 func _update_hud() -> void:
 	if submarine == null or hud_label == null:
 		return
-	var text: String = "HULL %d/%d  RUM %d  O2 %d  DEPTH %dm  GOLD %d  SCRAP %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d" % [
+	var text: String = "HULL %d/%d  RUM %d  O2 %d  DEPTH %dm  GOLD %d  SCRAP %d  CARGO %d/%d  TORP %d  DC %d  NUKE %d%s" % [
 		submarine.hull_hp, submarine.max_hull, submarine.rum, submarine.oxygen, depth,
 		GameState.gold, GameState.scrap, GameState.cargo_weight, GameState.cargo_capacity,
-		GameState.torpedoes, GameState.depth_charges, GameState.nuke_missiles
+		GameState.torpedoes, GameState.depth_charges, GameState.nuke_missiles,
+		(" (CD %d)" % int(ceil(nuke_cooldown_left))) if nuke_cooldown_left > 0.0 else ""
 	]
 	hud_label.text = text
 	if sonar_label != null:
@@ -513,10 +517,18 @@ func _on_submarine_sonar_pinged(origin: Vector2, scan_radius: float) -> void:
 	sonar_status_text = summary
 	_update_hud()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if submarine == null:
 		return
 	depth = clampi(40 + int(submarine.global_position.y / 15.0), 10, 200)
+	GameState.current_depth = depth
+	if nuke_cooldown_left > 0.0:
+		var seconds_before: int = int(ceil(nuke_cooldown_left))
+		nuke_cooldown_left = maxf(0.0, nuke_cooldown_left - delta)
+		if int(ceil(nuke_cooldown_left)) != seconds_before:
+			if nuke_cooldown_left == 0.0 and sonar_status_text.begins_with("Nuke recharging"):
+				sonar_status_text = "Press TAB or Q to ping sonar"
+			_update_hud()
 	if (submarine.hull_hp <= 0 or Survival.is_stranded(submarine.rum, submarine.oxygen)) and not is_dead:
 		is_dead = true
 		# death consequences: lose half your loose gold, restart at last pub
@@ -581,21 +593,49 @@ func _fire_torpedo_salvo(target_pos: Vector2) -> void:
 		torpedo.global_position = submarine.global_position
 		torpedo.direction = base_dir.rotated(spread_angle)
 		torpedo.damage = Combat.torpedo_damage(20, multi_lvl)
+		torpedo.homing = true
 		add_child(torpedo)
 	GameState.torpedoes -= salvo
 	AudioManager.play_sfx("res://assets/audio/sfx_torpedo.wav")
 	_update_hud()
 
+func _quick_travel(dest: StringName) -> void:
+	if submarine == null:
+		return
+	# travelling costs rum: surfacing to a pub/cove from the current depth
+	var engine: int = int(GameState.upgrades.get("engine_speed", 0))
+	var cost: int = Navigation.travel_cost(depth, 0, engine)
+	var paid: int = min(cost, GameState.rum)
+	if paid <= 0:
+		# no rum at all: stranded (death/respawn handles the rest)
+		sonar_status_text = "Stranded — need rum to travel (need %d)." % cost
+		_update_hud()
+		return
+	GameState.rum -= paid
+	SaveSystem.save_game()
+	SceneDirector.request_transition(dest)
+
 func _fire_nuke() -> void:
 	if submarine == null or GameState.nuke_missiles <= 0:
 		return
+	if nuke_cooldown_left > 0.0:
+		sonar_status_text = "Nuke recharging (%ds)." % int(ceil(nuke_cooldown_left))
+		_update_hud()
+		return
 	GameState.nuke_missiles -= 1
+	nuke_cooldown_left = Combat.nuke_cooldown_seconds()
+	if sonar_status_text.begins_with("Nuke recharging"):
+		sonar_status_text = "Press TAB or Q to ping sonar"
 	var dmg: int = Combat.nuke_damage()
+	var blast_radius: float = float(Combat.nuke_radius())
 	for child in get_children():
 		if child.is_in_group("monsters") and child.has_method("take_damage"):
-			child.take_damage(dmg)
+			if child is Node2D and (child as Node2D).global_position.distance_to(submarine.global_position) <= blast_radius:
+				child.take_damage(dmg)
 	var ex: Node = ExplosionScene.instantiate()
 	ex.global_position = submarine.global_position
+	if ex is Node2D:
+		(ex as Node2D).scale = Vector2.ONE * (blast_radius / 100.0)
 	add_child(ex)
 	AudioManager.play_sfx("res://assets/audio/sfx_explosion.wav")
 	_update_hud()
@@ -637,10 +677,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_update_hud()
 			return
 		if event.keycode == KEY_E:
-			SceneDirector.request_transition(&"pub_island")
+			_quick_travel(&"pub_island")
 			return
 		if event.keycode == KEY_R:
-			SceneDirector.request_transition(&"trap_cove")
+			_quick_travel(&"trap_cove")
 			return
 		if event.keycode == KEY_M:
 			SceneDirector.request_transition(&"world_map")

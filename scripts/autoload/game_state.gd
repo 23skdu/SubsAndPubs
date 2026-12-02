@@ -32,6 +32,7 @@ var touch_controls: bool = true
 var last_pub: String = ""
 var discovered_islands: Array[String] = []
 var region_progress: int = 0
+var current_depth: int = 40
 var settings: Dictionary = {}
 var scrap: int = 0
 var cosmetics: Array[String] = []
@@ -65,6 +66,7 @@ func reset() -> void:
 	last_pub = ""
 	discovered_islands = []
 	region_progress = 0
+	current_depth = 40
 	settings = {}
 	scrap = 0
 	cosmetics = []

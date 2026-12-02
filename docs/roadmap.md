@@ -152,4 +152,29 @@ following areas remain shallow and are targeted by Phase 9:
 - [x] Death screen: shows vessel name, gold lost (half), and restart location from `last_pub`; leaving a pub records `last_pub`.
 - [x] Cosmetic hull paint applied to the submarine sprite when unlocked.
 
-All Phase 9 items and gap-analysis findings are resolved. Full suite (94 tests), deadcode, and coverage checks are green.
+All Phase 9 items and gap-analysis findings are resolved. Full suite (105 tests), deadcode, and coverage checks are green.
+
+## Phase 10 — Verification & Balance Pass (2026-12-02)
+
+A re-audit of the Phase 9 claims against the actual code found several features that
+were "checked off" but not wired into gameplay. All are now implemented and tested:
+
+- [x] Nuke AoE radius and cooldown were core-only helpers; `_fire_nuke` now damages
+  only monsters inside `Combat.nuke_radius()`, is gated by a 5s
+  `Combat.nuke_cooldown_seconds()` timer, shows a HUD countdown (`NUKE 2 (CD 3)`),
+  and scales the blast VFX to the radius.
+- [x] Homing torpedoes: the `homing` flag existed but was never set; salvo fire now
+  launches homing torpedoes that steer toward nearby monsters.
+- [x] Critical drain bug: rum/oxygen consumed `ceil(delta * rate)` **per physics
+  frame** (~60/s — the tank and O2 emptied in under 2 seconds). Replaced with
+  frame-rate-independent accumulation at 1 rum/s and 0.5 O2/s.
+- [x] World-map travel was unaffordable: `Navigation.fuel_cost(depth, …)` charged
+  80–400 rum for a 100-rum tank. New `Navigation.travel_cost(from_depth, to_depth,
+  engine)` charges by distance travelled (÷4, reduced by engine level, min 1).
+- [x] Fixed pub/cove quick-travel (buttons and E/R keys) was free; `_quick_travel`
+  now charges rum to surface and refuses travel with an HUD message when short.
+- [x] The world map now spawns the submarine at the depth you dove to
+  (`GameState.current_depth`, persisted in save slots).
+- [x] Tests added: `test_travel_cost`, `test_rum_and_oxygen_drain_per_second_not_per_frame`,
+  `test_salvo_torpedoes_home_on_monsters`, `test_nuke_respects_radius_and_cooldown`,
+  `test_quick_travel_costs_rum` — suite total 105, deadcode and coverage gates green.

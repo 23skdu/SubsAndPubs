@@ -39,17 +39,19 @@ func _build_ui() -> void:
 	var generated: Array[Dictionary] = RegionGenerator.generate(40, rng)
 	for n in generated:
 		var btn := Button.new()
-		var cost: int = Navigation.fuel_cost(int(n.get("depth", 40)), int(GameState.upgrades.get("engine_speed", 0)))
-		btn.text = "Dive to depth %d (rum %d)" % [int(n.get("depth", 0)), cost]
+		var target_depth: int = int(n.get("depth", 40))
+		var cost: int = Navigation.travel_cost(GameState.current_depth, target_depth, int(GameState.upgrades.get("engine_speed", 0)))
+		btn.text = "Dive to depth %d (rum %d)" % [target_depth, cost]
 		btn.custom_minimum_size = Vector2(360, 44)
 		btn.add_theme_font_override("font", font)
 		btn.pressed.connect(func():
 			if GameState.rum >= cost:
 				GameState.rum -= cost
+				GameState.current_depth = target_depth
 				SaveSystem.save_game()
 				SceneDirector.request_transition(&"underwater")
 			else:
-				info.text = "Not enough rum."
+				info.text = "Not enough rum (need %d, have %d)." % [cost, GameState.rum]
 		)
 		nodes.add_child(btn)
 
@@ -63,4 +65,6 @@ func _build_ui() -> void:
 
 func _refresh_info() -> void:
 	if info:
-		info.text = "Rum: %d  Gold: %d  Region: %d" % [GameState.rum, GameState.gold, GameState.region_progress]
+		info.text = "Rum: %d  Gold: %d  Region: %d  Current depth: %dm" % [
+			GameState.rum, GameState.gold, GameState.region_progress, GameState.current_depth
+		]

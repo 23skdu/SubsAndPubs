@@ -37,6 +37,12 @@ var sonar_wave_active: bool = false
 var touch_move_vec: Vector2 = Vector2.ZERO
 var grab_timer: float = 0.0
 var ink_timer: float = 0.0
+var _rum_accum: float = 0.0
+var _oxygen_accum: float = 0.0
+
+# drain rates per second (fractional so they do not depend on frame rate)
+const RUM_PER_SECOND: float = 1.0
+const OXYGEN_PER_SECOND: float = 0.5
 
 func apply_grab(duration: float) -> void:
 	grab_timer = maxf(grab_timer, duration)
@@ -127,15 +133,26 @@ func ping_sonar() -> float:
 	return radius
 
 func _consume(delta: float) -> void:
-	if rum > 0:
-		rum = Survival.consume_fuel(rum, int(ceil(delta * 5)))
+	# accumulate fractional drain so the rate is per second, not per frame
+	_rum_accum += delta * RUM_PER_SECOND
+	var rum_ticks: int = int(_rum_accum)
+	if rum_ticks > 0 and rum > 0:
+		_rum_accum -= rum_ticks
+		rum = Survival.consume_fuel(rum, rum_ticks)
 		GameState.rum = rum
 		fuel_changed.emit(rum)
 		rum_changed.emit(rum)
-	if oxygen > 0:
-		oxygen = Survival.consume_oxygen(oxygen, int(ceil(delta * 2)))
+	elif rum <= 0.0:
+		_rum_accum = 0.0
+	_oxygen_accum += delta * OXYGEN_PER_SECOND
+	var oxygen_ticks: int = int(_oxygen_accum)
+	if oxygen_ticks > 0 and oxygen > 0:
+		_oxygen_accum -= oxygen_ticks
+		oxygen = Survival.consume_oxygen(oxygen, oxygen_ticks)
 		GameState.oxygen = oxygen
 		oxygen_changed.emit(oxygen)
+	elif oxygen <= 0.0:
+		_oxygen_accum = 0.0
 
 func take_damage(amount: int) -> void:
 	var armor: int = int(GameState.upgrades.get("hull_armor", 0)) * 5
